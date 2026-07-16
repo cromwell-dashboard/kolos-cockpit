@@ -30,6 +30,13 @@
     #kolos-side .side-foot{display:none!important;}
     [data-grid]{grid-template-columns:1fr!important;}
     [data-grid="bento"] > *{grid-row:auto!important;}
+    [data-grid="kpi"]{grid-template-columns:1fr 1fr!important;}
+    [data-grid="alerts"]{grid-template-columns:1fr!important;}
+  }
+  @media(max-width:700px){
+    #kolos-shell main>header{padding:20px 16px 14px!important;}
+    #kolos-shell main>header+div{padding:0 14px 40px!important;}
+    [data-grid="kpi"]{grid-template-columns:1fr!important;}
   }
 </style>
 </helmet>
@@ -58,6 +65,10 @@
         <span style="font-size:11px;color:#9AA8CC;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;">{{ gateUserEmail }}</span>
         <button onClick="{{ onFbLogout }}" style="background:none;border:none;color:#9AA8CC;font-size:11px;font-weight:600;cursor:pointer;padding:2px 4px;flex:none;">Odhlásiť</button>
       </div>
+      <div style="display:flex;gap:6px;margin-bottom:8px;">
+        <button onClick="{{ onBackupExport }}" style="flex:1;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#9AA8CC;font-size:11px;font-weight:600;padding:7px;border-radius:9px;cursor:pointer;">⬇ Export dát</button>
+        <sc-if value="{{ isAdminUser }}" hint-placeholder-val="{{ false }}"><button onClick="{{ onBackupImport }}" style="flex:1;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#9AA8CC;font-size:11px;font-weight:600;padding:7px;border-radius:9px;cursor:pointer;">⬆ Import</button></sc-if>
+      </div>
       <button onClick="{{ onReset }}" style="width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);color:#9AA8CC;font-size:12px;font-weight:600;padding:9px;border-radius:10px;cursor:pointer;">Obnoviť demo dáta</button>
     </div>
   </aside>
@@ -84,6 +95,16 @@
       <!-- ============ DASHBOARD ============ -->
       <sc-if value="{{ isDash }}" hint-placeholder-val="{{ true }}">
       <div>
+        <sc-if value="{{ alertsV.any }}" hint-placeholder-val="{{ false }}">
+          <div data-grid="alerts" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:16px;">
+            <sc-for list="{{ alertsV.list }}" as="a" hint-placeholder-count="2">
+              <button data-tab="{{ a.tab }}" onClick="{{ onNav }}" style="text-align:left;background:{{ a.bg }};border:1px solid {{ a.border }};border-radius:14px;padding:12px 16px;cursor:pointer;">
+                <div style="font-weight:700;font-size:13.5px;color:{{ a.color }};">⚠ {{ a.label }}</div>
+                <div style="font-size:12px;color:{{ a.color }};opacity:0.8;margin-top:3px;">{{ a.detail }} →</div>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
         <div data-grid="bento" style="display:grid;grid-template-columns:1.4fr 1fr 1fr;grid-template-rows:auto auto;gap:16px;">
           <div style="grid-row:span 2;background:#2563EB;border-radius:20px;padding:26px;color:#fff;display:flex;flex-direction:column;position:relative;overflow:hidden;">
             <div style="position:absolute;right:-40px;top:-40px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,0.08);"></div>
@@ -115,6 +136,37 @@
             <div style="font-size:11.5px;font-weight:600;color:#8FA0C9;text-transform:uppercase;letter-spacing:0.04em;">vs. plán</div>
             <div class="num" style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:40px;margin-top:8px;">{{ dash.vsPlanStr }}</div>
             <div style="font-size:12.5px;color:#8FA0C9;font-weight:500;margin-top:2px;">{{ dash.overPlanFmt }} balíkov nad</div>
+          </div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:22px 2px 12px;">
+          <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:17px;color:#0F1B3D;">Obchod — Balíky <span style="color:#8A93A6;font-weight:500;font-size:13px;">· týždeň {{ dashKpi.week }}</span></div>
+          <button onClick="{{ onNav }}" data-tab="zaznamy" style="background:none;border:none;cursor:pointer;font-size:12.5px;color:#2563EB;font-weight:600;">Detail záznamov →</button>
+        </div>
+        <div data-grid="kpi" style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;">
+          <div style="background:#fff;border:1px solid #E7E9EF;border-radius:20px;padding:20px;">
+            <div style="font-size:11.5px;font-weight:600;color:#8A93A6;text-transform:uppercase;letter-spacing:0.04em;">Nové leady</div>
+            <div class="num" style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:36px;color:#0F1B3D;margin-top:8px;">{{ dashKpi.lead.cur }}</div>
+            <div style="font-size:12px;font-weight:600;margin-top:2px;color:{{ dashKpi.lead.deltaColor }};">{{ dashKpi.lead.deltaStr }}</div>
+          </div>
+          <div style="background:#fff;border:1px solid #E7E9EF;border-radius:20px;padding:20px;">
+            <div style="font-size:11.5px;font-weight:600;color:#8A93A6;text-transform:uppercase;letter-spacing:0.04em;">Aktívne jednania</div>
+            <div class="num" style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:36px;color:#0F1B3D;margin-top:8px;">{{ dashKpi.neg.cur }}</div>
+            <div style="font-size:12px;font-weight:600;margin-top:2px;color:{{ dashKpi.neg.deltaColor }};">{{ dashKpi.neg.deltaStr }}</div>
+          </div>
+          <div style="background:#fff;border:1px solid #E7E9EF;border-radius:20px;padding:20px;">
+            <div style="font-size:11.5px;font-weight:600;color:#8A93A6;text-transform:uppercase;letter-spacing:0.04em;">Realizuje sa</div>
+            <div class="num" style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:36px;color:#059669;margin-top:8px;">{{ dashKpi.bezi.cur }}</div>
+            <div style="font-size:12px;font-weight:600;margin-top:2px;color:{{ dashKpi.bezi.deltaColor }};">{{ dashKpi.bezi.deltaStr }}</div>
+          </div>
+          <div style="background:#fff;border:1px solid #E7E9EF;border-radius:20px;padding:16px 20px;">
+            <div style="font-size:11.5px;font-weight:600;color:#8A93A6;text-transform:uppercase;letter-spacing:0.04em;margin-bottom:8px;">Stavy v týždni</div>
+            <sc-for list="{{ dashKpi.rows }}" as="kr" hint-placeholder-count="4">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2.5px 0;font-size:12px;">
+                <span style="display:flex;align-items:center;gap:6px;color:#334155;min-width:0;"><i style="width:8px;height:8px;border-radius:2px;background:{{ kr.color }};display:inline-block;flex:none;"></i><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ kr.label }}</span></span>
+                <span class="num" style="color:#0F1B3D;font-weight:700;flex:none;">{{ kr.cur }} <span style="color:{{ kr.deltaColor }};font-weight:600;font-size:11px;">{{ kr.deltaStr }}</span></span>
+              </div>
+            </sc-for>
           </div>
         </div>
 
@@ -201,6 +253,7 @@
                 <select value="{{ t.status }}" data-id="{{ t.id }}" onChange="{{ onTaskStatus }}" style="font-weight:600;font-size:12px;border-radius:20px;padding:5px 10px;border:1px solid #E2E8F0;background:#fff;color:#334155;cursor:pointer;">
                   <sc-for list="{{ taskStatusOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.value }}">{{ o.label }}</option></sc-for>
                 </select>
+                <button data-id="{{ t.id }}" onClick="{{ onTaskEdit }}" style="background:#fff;border:1px solid #E2E8F0;color:#334155;font-size:12px;font-weight:600;padding:5px 11px;border-radius:8px;cursor:pointer;">Upraviť</button>
                 <button data-id="{{ t.id }}" onClick="{{ onTaskDelete }}" style="background:none;border:none;color:#DC2626;font-size:12px;font-weight:600;padding:5px 8px;border-radius:7px;cursor:pointer;">Zmazať</button>
               </div>
             </div>
@@ -485,6 +538,7 @@
                 <select value="{{ i.status }}" data-id="{{ i.id }}" onChange="{{ onIncidentStatus }}" style="font-weight:600;font-size:12px;border-radius:20px;padding:5px 10px;border:1px solid #E2E8F0;background:#fff;color:#334155;cursor:pointer;">
                   <sc-for list="{{ incidentStatusOpts }}" as="o" hint-placeholder-count="3"><option value="{{ o.value }}">{{ o.label }}</option></sc-for>
                 </select>
+                <button data-id="{{ i.id }}" onClick="{{ onIncidentEdit }}" style="background:#fff;border:1px solid #E2E8F0;color:#334155;font-size:12px;font-weight:600;padding:5px 11px;border-radius:8px;cursor:pointer;">Upraviť</button>
                 <button data-id="{{ i.id }}" onClick="{{ onIncidentDelete }}" style="background:none;border:none;color:#DC2626;font-size:12px;font-weight:600;padding:5px 8px;border-radius:7px;cursor:pointer;">Zmazať</button>
               </div>
             </div>
@@ -556,7 +610,7 @@
                       <sc-if value="{{ r.overdue }}" hint-placeholder-val="{{ false }}"><span style="background:#FEE2E2;color:#DC2626;font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;white-space:nowrap;">{{ r.overdueStr }} po</span></sc-if>
                     </div>
                   </td>
-                  <td style="padding:12px 20px;text-align:right;"><button data-group="receivables" data-id="{{ r.id }}" onClick="{{ onCashDelete }}" style="background:none;border:none;color:#DC2626;font-size:12px;font-weight:600;padding:4px 8px;border-radius:7px;cursor:pointer;white-space:nowrap;">Zmazať</button></td>
+                  <td style="padding:12px 20px;text-align:right;white-space:nowrap;"><button data-group="receivables" data-id="{{ r.id }}" onClick="{{ onInvoiceEdit }}" style="background:#fff;border:1px solid #E2E8F0;color:#334155;font-size:12px;font-weight:600;padding:4px 10px;border-radius:8px;cursor:pointer;margin-right:6px;">Upraviť</button><button data-group="receivables" data-id="{{ r.id }}" onClick="{{ onCashDelete }}" style="background:none;border:none;color:#DC2626;font-size:12px;font-weight:600;padding:4px 8px;border-radius:7px;cursor:pointer;white-space:nowrap;">Zmazať</button></td>
                 </tr>
               </sc-for>
             </tbody>
@@ -592,7 +646,7 @@
                       <sc-for list="{{ invoiceStatusOpts }}" as="o" hint-placeholder-count="2"><option value="{{ o.value }}">{{ o.label }}</option></sc-for>
                     </select>
                   </td>
-                  <td style="padding:12px 20px;text-align:right;"><button data-group="payables" data-id="{{ r.id }}" onClick="{{ onCashDelete }}" style="background:none;border:none;color:#DC2626;font-size:12px;font-weight:600;padding:4px 8px;border-radius:7px;cursor:pointer;white-space:nowrap;">Zmazať</button></td>
+                  <td style="padding:12px 20px;text-align:right;white-space:nowrap;"><button data-group="payables" data-id="{{ r.id }}" onClick="{{ onInvoiceEdit }}" style="background:#fff;border:1px solid #E2E8F0;color:#334155;font-size:12px;font-weight:600;padding:4px 10px;border-radius:8px;cursor:pointer;margin-right:6px;">Upraviť</button><button data-group="payables" data-id="{{ r.id }}" onClick="{{ onCashDelete }}" style="background:none;border:none;color:#DC2626;font-size:12px;font-weight:600;padding:4px 8px;border-radius:7px;cursor:pointer;white-space:nowrap;">Zmazať</button></td>
                 </tr>
               </sc-for>
             </tbody>
@@ -683,7 +737,7 @@
                       <sc-for list="{{ claimStatusOpts }}" as="o" hint-placeholder-count="4"><option value="{{ o.value }}">{{ o.label }}</option></sc-for>
                     </select>
                   </td>
-                  <td style="padding:12px 20px;text-align:right;"><button data-id="{{ c.id }}" onClick="{{ onClaimDelete }}" style="background:none;border:none;color:#DC2626;font-size:12px;font-weight:600;padding:4px 8px;border-radius:7px;cursor:pointer;white-space:nowrap;">Zmazať</button></td>
+                  <td style="padding:12px 20px;text-align:right;white-space:nowrap;"><button data-id="{{ c.id }}" onClick="{{ onClaimEdit }}" style="background:#fff;border:1px solid #E2E8F0;color:#334155;font-size:12px;font-weight:600;padding:4px 10px;border-radius:8px;cursor:pointer;margin-right:6px;">Upraviť</button><button data-id="{{ c.id }}" onClick="{{ onClaimDelete }}" style="background:none;border:none;color:#DC2626;font-size:12px;font-weight:600;padding:4px 8px;border-radius:7px;cursor:pointer;white-space:nowrap;">Zmazať</button></td>
                 </tr>
               </sc-for>
             </tbody>
@@ -1305,11 +1359,16 @@ class Component extends DCLogic {
     else if(m.kind==='addReceivable'){ if(!v.klient)return; this.mutate(d=>d.cashflow.receivables.push({id:this.uid(),klient:v.klient,cislo:v.cislo||'',suma:+v.suma||0,vystavena:v.vystavena||this.today(),splatnost:v.splatnost||'',stav:v.stav||'neuhradena'})); }
     else if(m.kind==='addPayable'){ if(!v.carrier)return; this.mutate(d=>d.cashflow.payables.push({id:this.uid(),carrier:v.carrier,cislo:v.cislo||'',suma:+v.suma||0,splatnost:v.splatnost||'',stav:v.stav||'neuhradena'})); }
     else if(m.kind==='addClaim'){ if(!v.klient)return; this.mutate(d=>d.claims.push({id:this.uid(),klient:v.klient,carrier:v.carrier||'',datum:v.datum||this.today(),popis:v.popis||'',suma:+v.suma||0,status:v.status||'nova',vyriesene:(v.status==='uznana'||v.status==='zamietnuta')?this.today():''})); }
+    else if(m.kind==='editTask'){ const cat=this.state.activeGoalCat; this.mutate(d=>{const t=(d.goals[cat]||[]).find(x=>x.id===m.id); if(t){t.name=v.name||t.name;t.description=v.description||'';t.zodpovedny=v.zodpovedny||'—';t.termin=v.termin||'';t.status=v.status||t.status;}}); }
+    else if(m.kind==='editReceivable'){ this.mutate(d=>{const r=d.cashflow.receivables.find(x=>x.id===m.id); if(r){r.klient=v.klient||r.klient;r.cislo=v.cislo||'';r.suma=+v.suma||0;r.vystavena=v.vystavena||'';r.splatnost=v.splatnost||'';r.stav=v.stav||r.stav;}}); }
+    else if(m.kind==='editPayable'){ this.mutate(d=>{const r=d.cashflow.payables.find(x=>x.id===m.id); if(r){r.carrier=v.carrier||r.carrier;r.cislo=v.cislo||'';r.suma=+v.suma||0;r.splatnost=v.splatnost||'';r.stav=v.stav||r.stav;}}); }
+    else if(m.kind==='editClaim'){ this.mutate(d=>{const c=d.claims.find(x=>x.id===m.id); if(c){c.klient=v.klient||c.klient;c.carrier=v.carrier||'';c.datum=v.datum||c.datum;c.popis=v.popis||'';c.suma=+v.suma||0;const ns=v.status||c.status;if(ns!==c.status){c.status=ns;c.vyriesene=(ns==='uznana'||ns==='zamietnuta')?this.today():'';}}}); }
+    else if(m.kind==='editIncident'){ this.mutate(d=>{const i=d.operations.incidents.find(x=>x.id===m.id); if(i){i.typ=v.typ||i.typ;i.datum=v.datum||i.datum;i.popis=v.popis||'';i.status=v.status||i.status;}}); }
     this.setState({modal:null});
   }
 
   /* ---------- open modals ---------- */
-  onPrimary = ()=>{ const t=this.state.activeTab; if(t==='goals')this.addTask(); else if(t==='carriers')this.addCarrier(); else if(t==='ops')this.addIncident(); else if(t==='cash')this.addReceivable(); else if(t==='claims')this.addClaim(); };
+  onPrimary = ()=>{ const t=this.state.activeTab; if(t==='dashboard'){this.printSummary();return;} if(t==='goals')this.addTask(); else if(t==='carriers')this.addCarrier(); else if(t==='ops')this.addIncident(); else if(t==='cash')this.addReceivable(); else if(t==='claims')this.addClaim(); };
   addMeeting(){ this.openModal({kind:'addMeeting',title:'Nové sales stretnutie',saveLabel:'Pridať',fields:[
     {name:'obchodnik',label:'Obchodník',type:'text',placeholder:'napr. Peter Novák'},
     {name:'klient',label:'Klient / e-shop',type:'text',placeholder:'napr. Mode.sk'},
@@ -1607,6 +1666,83 @@ class Component extends DCLogic {
   onClientClose = ()=>{ this.setState({clientCard:null}); };
   onClientOverlay = (e)=>{ if(e.target===e.currentTarget) this.setState({clientCard:null}); };
 
+  /* ---------- týždenný súhrn (tlač/PDF) ---------- */
+  printSummary(){
+    const v=this.renderVals();
+    const esc=s=>String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+    const row=(a,b)=>'<tr><td style="padding:6px 10px;border-bottom:1px solid #eee;">'+esc(a)+'</td><td style="padding:6px 10px;border-bottom:1px solid #eee;text-align:right;font-weight:600;">'+esc(b)+'</td></tr>';
+    let h='<h1>KOLOS Cockpit — týždenný súhrn</h1>';
+    h+='<div class="sub">Týždeň '+esc(v.dashKpi.week)+' · vygenerované '+esc(new Date().toLocaleString('sk-SK'))+' · '+esc((this.state.fb.user||{}).email||'')+'</div>';
+    h+='<h2>Obchod — Balíky</h2><table>'+row('Nové leady',v.dashKpi.lead.cur+'  ('+v.dashKpi.lead.deltaStr+')')+row('Aktívne jednania',v.dashKpi.neg.cur+'  ('+v.dashKpi.neg.deltaStr+')')+row('Realizuje sa',v.dashKpi.bezi.cur+'  ('+v.dashKpi.bezi.deltaStr+')')+'</table>';
+    if(v.dashKpi.rows.length){h+='<h2>Stavy záznamov v týždni</h2><table>'+v.dashKpi.rows.map(r=>row(r.label,r.cur+'  ('+r.deltaStr+')')).join('')+'</table>';}
+    if(v.alertsV.any){h+='<h2>Upozornenia</h2><ul>'+v.alertsV.list.map(a=>'<li>'+esc(a.label)+' — '+esc(a.detail)+'</li>').join('')+'</ul>';}
+    h+='<h2>Cashflow</h2><table>'+row('Neuhradené pohľadávky',v.cash.recTotalFmt)+row('Po splatnosti',v.cash.overdueTotalFmt+' ('+v.cash.overdueCount+' faktúr)')+row('Záväzky voči prepravcom',v.cash.payTotalFmt)+row('Netto pozícia',v.cash.netFmt)+'</table>';
+    h+='<h2>Kvalita a prevádzka</h2><table>'+row('Otvorené reklamácie',v.claimsV.open)+row('Uznané náhrady',v.claimsV.uznaneFmt)+row('Otvorené incidenty',v.ops.openIncidents)+row('Balíky za posledných 7 dní',v.ops.pkg7Fmt)+'</table>';
+    const w=window.open('','_blank');
+    if(!w){ alert('Prehliadač zablokoval nové okno — povoľ pop-up pre túto stránku.'); return; }
+    w.document.write('<html><head><meta charset="utf-8"><title>KOLOS Cockpit — súhrn</title><style>body{font-family:Arial,Helvetica,sans-serif;color:#111;max-width:720px;margin:24px auto;padding:0 16px;}h1{font-size:22px;margin-bottom:4px;}h2{font-size:14px;margin:22px 0 8px;border-bottom:2px solid #0F1B3D;padding-bottom:4px;}table{width:100%;border-collapse:collapse;font-size:13px;}ul{font-size:13px;padding-left:20px;}.sub{color:#666;font-size:12px;}button{margin-top:22px;padding:10px 18px;font-size:13px;cursor:pointer;}@media print{button{display:none;}}</style></head><body>'+h+'<button onclick="window.print()">Vytlačiť / uložiť ako PDF</button></body></html>');
+    w.document.close();
+  }
+
+  /* ---------- úprava záznamov ---------- */
+  onTaskEdit = (e)=>{ const id=e.currentTarget.dataset.id, cat=this.state.activeGoalCat; const t=(this.state.data.goals[cat]||[]).find(x=>x.id===id); if(!t)return;
+    this.openModal({kind:'editTask',id,title:'Upraviť úlohu',fields:[
+      {name:'name',label:'Názov',type:'text',value:t.name},
+      {name:'description',label:'Popis',type:'textarea',value:t.description},
+      {name:'zodpovedny',label:'Zodpovedný',type:'text',value:t.zodpovedny},
+      {name:'termin',label:'Termín',type:'date',value:t.termin},
+      {name:'status',label:'Status',type:'select',value:t.status,options:this.TASK_STATUSES.map(s=>({value:s.key,label:s.label}))},
+    ]}); };
+  onInvoiceEdit = (e)=>{ const g=e.currentTarget.dataset.group, id=e.currentTarget.dataset.id; const r=(this.state.data.cashflow[g]||[]).find(x=>x.id===id); if(!r)return;
+    if(g==='receivables') this.openModal({kind:'editReceivable',id,title:'Upraviť faktúru',fields:[
+      {name:'klient',label:'Klient',type:'text',value:r.klient},
+      {name:'cislo',label:'Číslo faktúry',type:'text',value:r.cislo},
+      {name:'suma',label:'Suma (€)',type:'number',value:r.suma},
+      {name:'vystavena',label:'Vystavená',type:'date',value:r.vystavena},
+      {name:'splatnost',label:'Splatnosť',type:'date',value:r.splatnost},
+      {name:'stav',label:'Stav',type:'select',value:r.stav,options:this.INVOICE_STATUSES.map(s=>({value:s.key,label:s.label}))},
+    ]});
+    else this.openModal({kind:'editPayable',id,title:'Upraviť záväzok',fields:[
+      {name:'carrier',label:'Prepravca',type:'text',value:r.carrier},
+      {name:'cislo',label:'Číslo dokladu',type:'text',value:r.cislo},
+      {name:'suma',label:'Suma (€)',type:'number',value:r.suma},
+      {name:'splatnost',label:'Splatnosť',type:'date',value:r.splatnost},
+      {name:'stav',label:'Stav',type:'select',value:r.stav,options:this.INVOICE_STATUSES.map(s=>({value:s.key,label:s.label}))},
+    ]}); };
+  onClaimEdit = (e)=>{ const id=e.currentTarget.dataset.id; const c=this.state.data.claims.find(x=>x.id===id); if(!c)return;
+    this.openModal({kind:'editClaim',id,title:'Upraviť reklamáciu',fields:[
+      {name:'klient',label:'Klient',type:'text',value:c.klient},
+      {name:'carrier',label:'Prepravca',type:'text',value:c.carrier},
+      {name:'datum',label:'Dátum nahlásenia',type:'date',value:c.datum},
+      {name:'popis',label:'Popis',type:'textarea',value:c.popis},
+      {name:'suma',label:'Nárokovaná suma (€)',type:'number',value:c.suma},
+      {name:'status',label:'Status',type:'select',value:c.status,options:this.CLAIM_STATUSES.map(s=>({value:s.key,label:s.label}))},
+    ]}); };
+  onIncidentEdit = (e)=>{ const id=e.currentTarget.dataset.id; const i=this.state.data.operations.incidents.find(x=>x.id===id); if(!i)return;
+    this.openModal({kind:'editIncident',id,title:'Upraviť incident',fields:[
+      {name:'typ',label:'Typ incidentu',type:'text',value:i.typ},
+      {name:'datum',label:'Dátum',type:'date',value:i.datum},
+      {name:'popis',label:'Popis',type:'textarea',value:i.popis},
+      {name:'status',label:'Status',type:'select',value:i.status,options:this.INCIDENT_STATUSES.map(s=>({value:s.key,label:s.label}))},
+    ]}); };
+
+  /* ---------- záloha dát ---------- */
+  onBackupExport = ()=>{ try{
+      const blob=new Blob([JSON.stringify(this.state.data,null,2)],{type:'application/json'});
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+      a.download='kolos-cockpit-zaloha-'+this.today()+'.json'; a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    }catch(e){ alert('Export zlyhal: '+(e.message||e)); } };
+  onBackupImport = ()=>{ const inp=document.createElement('input'); inp.type='file'; inp.accept='.json,application/json';
+    inp.onchange=()=>{ const f=inp.files&&inp.files[0]; if(!f)return; const r=new FileReader();
+      r.onload=()=>{ try{
+          const d=JSON.parse(String(r.result));
+          if(!d||typeof d!=='object'||!d.goals||!d.profitability) throw new Error('súbor nevyzerá ako záloha cockpitu');
+          this.confirm('Obnoviť dáta zo zálohy?','POZOR: prepíše zdieľané dáta pre všetkých používateľov.',()=>{ this._lastSynced={}; this.setState({data:d}); setTimeout(()=>this.persist(),0); });
+        }catch(e){ alert('Import zlyhal: '+(e.message||e)); } };
+      r.readAsText(f,'utf-8'); };
+    inp.click(); };
+
   /* ---------- render ---------- */
   renderVals(){
     const S=this.state, d=S.data, tab=S.activeTab;
@@ -1618,7 +1754,7 @@ class Component extends DCLogic {
 
     const titles={dashboard:['Júl 2026','Manažérsky prehľad'],goals:['Riadenie','Ciele a úlohy'],profit:['Financie','Profitabilita'],carriers:['Logistika','Prepravcovia & SLA'],ops:['Prevádzka','Operations & zvozy'],cash:['Financie','Cashflow & pohľadávky'],claims:['Kvalita','Reklamácie & servis'],zaznamy:['Týždenný report','Balíky — záznamy'],users:['Správa','Používatelia']};
     const [pageEyebrow,pageTitle]=titles[tab];
-    const primaryMap={goals:'+ Nová úloha',carriers:'+ Prepravca',ops:'+ Incident',cash:'+ Faktúra',claims:'+ Reklamácia'};
+    const primaryMap={dashboard:'⎙ Týždenný súhrn',goals:'+ Nová úloha',carriers:'+ Prepravca',ops:'+ Incident',cash:'+ Faktúra',claims:'+ Reklamácia'};
 
     // dashboard
     const dd=d.dashboard;
@@ -1735,6 +1871,7 @@ class Component extends DCLogic {
       showRetry:(!!fb.error)&&fb.status!=='ready',
       fileNote:(typeof location!=='undefined'&&location.protocol==='file:') };
     const gateUserEmail=(fb.user||{}).email||'';
+    const isAdminUser=((fb.user||{}).role==='admin');
     const _nm=((fb.user||{}).name||(fb.user||{}).email||'').trim();
     const userInitials=_nm?_nm.split(/[\s.@_-]+/).filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join(''):'–';
     const meEmail=(fb.user||{}).email||'';
@@ -1772,6 +1909,28 @@ class Component extends DCLogic {
         marginStr:(ccProf&&ccProf.revenue)?((ccPr/ccProf.revenue*100).toFixed(1)+' %'):'—'};
     }
 
+    // KPI z Balíkov + upozornenia
+    const kpiWeek=this.fbDefaultWeek(), kpiPrev=this.fbShiftWeek(kpiWeek,-1);
+    const wkCur=fb.entries.filter(e=>e.weekId===kpiWeek), wkPrevE=fb.entries.filter(e=>e.weekId===kpiPrev);
+    const cnt=(arr,f)=>arr.filter(f).length;
+    const isNeg=st=>(st==='ponuka'||st==='jednanie'||st==='potvrdene');
+    const mkKpi=(cur,prev)=>{const dlt=cur-prev;return{cur,deltaStr:(dlt>=0?'+':'')+dlt+' vs minulý týždeň',deltaColor:dlt>0?'#059669':dlt<0?'#DC2626':'#94A3B8'};};
+    const dashKpi={week:kpiWeek,
+      lead:mkKpi(cnt(wkCur,e=>e.status==='lead'),cnt(wkPrevE,e=>e.status==='lead')),
+      neg:mkKpi(cnt(wkCur,e=>isNeg(e.status)),cnt(wkPrevE,e=>isNeg(e.status))),
+      bezi:mkKpi(cnt(wkCur,e=>e.status==='bezi'),cnt(wkPrevE,e=>e.status==='bezi')),
+      rows:this.REPORT_STATUSES.map(st=>{const c1=cnt(wkCur,e=>e.status===st.id),p1=cnt(wkPrevE,e=>e.status===st.id),dl=c1-p1;
+        return{label:st.label,color:st.color,cur:c1,deltaStr:(dl>0?'+':'')+dl,deltaColor:dl>0?'#059669':dl<0?'#DC2626':'#94A3B8',changed:dl!==0};})
+        .filter(r=>r.cur>0)};
+    const _tasksAll=[]; Object.keys(d.goals||{}).forEach(k=>(d.goals[k]||[]).forEach(t=>_tasksAll.push(t)));
+    const ovdTasks=_tasksAll.filter(t=>t.termin&&t.termin<tod&&t.status!=='hotovo').length;
+    const alerts=[];
+    if(overdueList.length>0)alerts.push({tab:'cash',label:overdueList.length+' faktúr po splatnosti',detail:this.fmtMoney(overdueTotal),bg:'#FEE2E2',border:'#FECACA',color:'#B91C1C'});
+    if(ovdTasks>0)alerts.push({tab:'goals',label:ovdTasks+' úloh po termíne',detail:'otvoriť Ciele',bg:'#FEF3C7',border:'#FDE68A',color:'#92400E'});
+    if(openInc>0)alerts.push({tab:'ops',label:openInc+' otvorených incidentov',detail:'otvoriť Operations',bg:'#FEF3C7',border:'#FDE68A',color:'#92400E'});
+    if(openCl>0)alerts.push({tab:'claims',label:openCl+' nevyriešených reklamácií',detail:'otvoriť Reklamácie',bg:'#FEF3C7',border:'#FDE68A',color:'#92400E'});
+    const alertsV={list:alerts,any:alerts.length>0};
+
     // modal fields decorate
     let modal=S.modal;
     if(modal&&modal.fields){ modal={...modal,fields:modal.fields.map(f=>({...f,isSelect:f.type==='select',isTextarea:f.type==='textarea',isInput:f.type!=='select'&&f.type!=='textarea',inputType:f.type||'text',value:f.value==null?'':String(f.value),placeholder:f.placeholder||'',options:f.options||[]}))}; }
@@ -1797,6 +1956,9 @@ class Component extends DCLogic {
       gate,gateUserEmail,userInitials,onGateEmailLogin:this.onGateEmailLogin,onFbRetry:this.onFbRetry,
       isUsers:tab==='users',usersV,onUserAdd:this.onUserAdd,onUserRole:this.onUserRole,onUserRemove:this.onUserRemove,
       clientCardV,onClientOpen:this.onClientOpen,onClientClose:this.onClientClose,onClientOverlay:this.onClientOverlay,
+      dashKpi,alertsV,isAdminUser,
+      onTaskEdit:this.onTaskEdit,onInvoiceEdit:this.onInvoiceEdit,onClaimEdit:this.onClaimEdit,onIncidentEdit:this.onIncidentEdit,
+      onBackupExport:this.onBackupExport,onBackupImport:this.onBackupImport,
       modalOpen:!!S.modal,modal:modal||{fields:[]},modalFormRef:this.modalFormRef,onModalCancel:this.onModalCancel,onOverlayClick:this.onOverlayClick,onModalPrimary:this.onModalPrimary,
     };
   }
