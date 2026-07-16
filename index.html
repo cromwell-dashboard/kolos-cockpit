@@ -75,7 +75,7 @@
         <sc-if value="{{ showPrimary }}" hint-placeholder-val="{{ true }}">
           <button onClick="{{ onPrimary }}" style="background:#0F1B3D;color:#fff;font-weight:600;font-size:13.5px;padding:11px 18px;border-radius:12px;border:none;cursor:pointer;">{{ primaryLabel }}</button>
         </sc-if>
-        <div style="width:40px;height:40px;border-radius:12px;background:#DBEAFE;color:#1D4ED8;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px;">RL</div>
+        <div title="{{ gateUserEmail }}" style="width:40px;height:40px;border-radius:12px;background:#DBEAFE;color:#1D4ED8;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px;">{{ userInitials }}</div>
       </div>
     </header>
 
@@ -165,7 +165,7 @@
             <tbody>
               <sc-for list="{{ recentZaznamy }}" as="m" hint-placeholder-count="3">
                 <tr style="border-top:1px solid #EEF1F6;">
-                  <td style="padding:12px 22px;font-weight:600;color:#0F1B3D;">{{ m.klient }}</td>
+                  <td style="padding:12px 22px;"><button data-client="{{ m.klient }}" onClick="{{ onClientOpen }}" style="background:none;border:none;padding:0;font-weight:600;color:#2563EB;cursor:pointer;font-size:13px;text-align:left;font-family:inherit;">{{ m.klient }}</button></td>
                   <td style="padding:12px 22px;color:#475569;">{{ m.obchodnik }}</td>
                   <td class="num" style="padding:12px 22px;color:#64748B;">{{ m.tyzden }}</td>
                   <td style="padding:12px 22px;"><span style="background:{{ m.badgeBg }};color:{{ m.badgeColor }};font-size:11.5px;font-weight:600;padding:3px 10px;border-radius:20px;">{{ m.badgeLabel }}</span></td>
@@ -272,7 +272,7 @@
             <tbody>
               <sc-for list="{{ profit.clientRows }}" as="c" hint-placeholder-count="5">
                 <tr style="border-top:1px solid #EEF1F6;">
-                  <td style="padding:12px 22px;font-weight:600;color:#0F1B3D;">{{ c.klient }}</td>
+                  <td style="padding:12px 22px;"><button data-client="{{ c.klient }}" onClick="{{ onClientOpen }}" style="background:none;border:none;padding:0;font-weight:600;color:#2563EB;cursor:pointer;font-size:13px;text-align:left;font-family:inherit;">{{ c.klient }}</button></td>
                   <td class="num" style="padding:12px 22px;text-align:right;color:#334155;">{{ c.revenueFmt }}</td>
                   <td class="num" style="padding:12px 22px;text-align:right;color:#334155;">{{ c.costFmt }}</td>
                   <td class="num" style="padding:12px 22px;text-align:right;font-weight:600;color:{{ c.profitColor }};">{{ c.profitFmt }}</td>
@@ -543,7 +543,7 @@
             <tbody>
               <sc-for list="{{ cash.recRows }}" as="r" hint-placeholder-count="5">
                 <tr style="border-top:1px solid #EEF1F6;">
-                  <td style="padding:12px 20px;font-weight:600;color:#0F1B3D;">{{ r.klient }}</td>
+                  <td style="padding:12px 20px;"><button data-client="{{ r.klient }}" onClick="{{ onClientOpen }}" style="background:none;border:none;padding:0;font-weight:600;color:#2563EB;cursor:pointer;font-size:13px;text-align:left;font-family:inherit;">{{ r.klient }}</button></td>
                   <td class="num" style="padding:12px 20px;color:#64748B;">{{ r.cislo }}</td>
                   <td class="num" style="padding:12px 20px;text-align:right;font-weight:600;color:#0F1B3D;">{{ r.sumaFmt }}</td>
                   <td class="num" style="padding:12px 20px;text-align:right;color:#64748B;">{{ r.vystavenaFmt }}</td>
@@ -672,7 +672,7 @@
             <tbody>
               <sc-for list="{{ claimsV.claimRows }}" as="c" hint-placeholder-count="5">
                 <tr style="border-top:1px solid #EEF1F6;">
-                  <td style="padding:12px 20px;font-weight:600;color:#0F1B3D;">{{ c.klient }}</td>
+                  <td style="padding:12px 20px;"><button data-client="{{ c.klient }}" onClick="{{ onClientOpen }}" style="background:none;border:none;padding:0;font-weight:600;color:#2563EB;cursor:pointer;font-size:13px;text-align:left;font-family:inherit;">{{ c.klient }}</button></td>
                   <td style="padding:12px 20px;color:#334155;">{{ c.carrier }}</td>
                   <td class="num" style="padding:12px 20px;text-align:right;color:#64748B;">{{ c.datumFmt }}</td>
                   <td style="padding:12px 20px;color:#5C6B7A;max-width:280px;">{{ c.popis }}</td>
@@ -730,10 +730,6 @@
               <button onClick="{{ onFbNext }}" style="width:36px;height:36px;border-radius:10px;border:1px solid #E2E8F0;background:#fff;color:#334155;font-size:16px;cursor:pointer;">›</button>
               <button onClick="{{ onFbNow }}" style="background:none;border:none;color:#2563EB;font-size:12.5px;font-weight:600;cursor:pointer;padding:6px 8px;">Tento týždeň</button>
             </div>
-            <div style="display:flex;align-items:center;gap:10px;">
-              <span style="font-size:12.5px;color:#8A93A6;">{{ fbv.userName }}</span>
-              <button onClick="{{ onFbLogout }}" style="background:#fff;border:1px solid #E2E8F0;color:#334155;font-size:12px;font-weight:600;padding:6px 12px;border-radius:9px;cursor:pointer;">Odhlásiť</button>
-            </div>
           </div>
 
           <div style="background:#fff;border:1px solid #E7E9EF;border-radius:20px;overflow:hidden;margin-bottom:16px;">
@@ -787,7 +783,7 @@
             <div style="background:#fff;border:1px solid #E7E9EF;border-radius:16px;padding:18px 20px;margin-bottom:12px;">
               <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start;">
                 <div style="flex:1;min-width:220px;">
-                  <div style="font-weight:700;font-size:15px;color:#0F1B3D;">{{ e.client }} <span style="color:#9AA3B5;font-weight:500;">— {{ e.salesperson }}</span></div>
+                  <div style="font-weight:700;font-size:15px;color:#0F1B3D;"><button data-client="{{ e.client }}" onClick="{{ onClientOpen }}" style="background:none;border:none;padding:0;font-weight:700;font-size:15px;color:#2563EB;cursor:pointer;text-align:left;font-family:inherit;">{{ e.client }}</button> <span style="color:#9AA3B5;font-weight:500;">— {{ e.salesperson }}</span></div>
                   <div style="margin-top:7px;">
                     <sc-for list="{{ e.eventLines }}" as="ln" hint-placeholder-count="2">
                       <div style="color:#5C6B7A;font-size:13px;line-height:1.55;max-width:680px;padding:1.5px 0;">• {{ ln }}</div>
@@ -863,6 +859,113 @@
     </div>
   </main>
 
+  <!-- ===================== KLIENT 360° ===================== -->
+  <sc-if value="{{ clientCardV.open }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ onClientOverlay }}" style="position:fixed;inset:0;background:rgba(15,27,61,0.45);display:flex;align-items:flex-start;justify-content:center;padding:5vh 16px;z-index:98;overflow-y:auto;backdrop-filter:blur(2px);">
+      <div style="background:#F7F8FB;border-radius:20px;max-width:860px;width:100%;padding:26px 28px;box-shadow:0 30px 70px -20px rgba(15,27,61,0.5);">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px;">
+          <div>
+            <div style="font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:#2563EB;">Klient 360°</div>
+            <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:28px;color:#0F1B3D;margin-top:4px;">{{ clientCardV.name }}</div>
+          </div>
+          <button onClick="{{ onClientClose }}" style="width:34px;height:34px;border-radius:10px;border:1px solid #E2E8F0;background:#fff;color:#334155;font-size:15px;cursor:pointer;flex:none;">✕</button>
+        </div>
+
+        <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:14px;">
+          <sc-for list="{{ clientCardV.chips }}" as="ch" hint-placeholder-count="3">
+            <span style="background:{{ ch.bg }};color:{{ ch.color }};font-size:11.5px;font-weight:600;padding:5px 11px;border-radius:20px;">{{ ch.label }}</span>
+          </sc-for>
+        </div>
+
+        <sc-if value="{{ clientCardV.hasProfit }}" hint-placeholder-val="{{ false }}">
+          <div style="background:#fff;border:1px solid #E7E9EF;border-radius:16px;padding:16px 20px;margin-top:16px;display:flex;gap:26px;flex-wrap:wrap;">
+            <div><div style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.05em;color:#94A3B8;font-weight:700;">Tržby</div><div class="num" style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:19px;color:#0F1B3D;">{{ clientCardV.revenueFmt }}</div></div>
+            <div><div style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.05em;color:#94A3B8;font-weight:700;">Náklady</div><div class="num" style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:19px;color:#0F1B3D;">{{ clientCardV.costFmt }}</div></div>
+            <div><div style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.05em;color:#94A3B8;font-weight:700;">Zisk</div><div class="num" style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:19px;color:{{ clientCardV.profitColor }};">{{ clientCardV.profitFmt }}</div></div>
+            <div><div style="font-size:10.5px;text-transform:uppercase;letter-spacing:0.05em;color:#94A3B8;font-weight:700;">Marža</div><div class="num" style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:19px;color:#0F1B3D;">{{ clientCardV.marginStr }}</div></div>
+          </div>
+        </sc-if>
+
+        <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:15.5px;color:#0F1B3D;margin:18px 2px 10px;">Balíky — záznamy z týždenného reportu</div>
+        <sc-if value="{{ clientCardV.zazEmpty }}" hint-placeholder-val="{{ false }}">
+          <div style="background:#fff;border:1px dashed #E2E8F0;border-radius:12px;padding:16px;text-align:center;color:#9AA3B5;font-size:12.5px;">Žiadne záznamy v reporte.</div>
+        </sc-if>
+        <sc-for list="{{ clientCardV.zaznamy }}" as="z" hint-placeholder-count="3">
+          <div style="background:#fff;border:1px solid #E7E9EF;border-radius:12px;padding:12px 16px;margin-bottom:8px;">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <span class="num" style="font-weight:700;font-size:12.5px;color:#0F1B3D;">{{ z.week }}</span>
+              <span style="background:{{ z.badgeBg }};color:{{ z.badgeColor }};font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;">{{ z.badgeLabel }}</span>
+              <span style="font-size:12px;color:#8A93A6;">{{ z.salesperson }}</span>
+            </div>
+            <div style="margin-top:6px;">
+              <sc-for list="{{ z.eventLines }}" as="ln" hint-placeholder-count="2">
+                <div style="color:#5C6B7A;font-size:12.5px;line-height:1.5;padding:1px 0;">• {{ ln }}</div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+
+        <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:15.5px;color:#0F1B3D;margin:18px 2px 10px;">Faktúry</div>
+        <sc-if value="{{ clientCardV.invEmpty }}" hint-placeholder-val="{{ false }}">
+          <div style="background:#fff;border:1px dashed #E2E8F0;border-radius:12px;padding:16px;text-align:center;color:#9AA3B5;font-size:12.5px;">Žiadne faktúry v cashflow.</div>
+        </sc-if>
+        <sc-if value="{{ clientCardV.invAny }}" hint-placeholder-val="{{ false }}">
+          <div style="background:#fff;border:1px solid #E7E9EF;border-radius:12px;overflow:hidden;overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:12.5px;min-width:420px;">
+              <thead><tr style="background:#FAFBFD;">
+                <th style="text-align:left;padding:9px 16px;font-size:10.5px;text-transform:uppercase;letter-spacing:0.04em;color:#94A3B8;font-weight:700;">Faktúra</th>
+                <th style="text-align:right;padding:9px 16px;font-size:10.5px;text-transform:uppercase;letter-spacing:0.04em;color:#94A3B8;font-weight:700;">Suma</th>
+                <th style="text-align:right;padding:9px 16px;font-size:10.5px;text-transform:uppercase;letter-spacing:0.04em;color:#94A3B8;font-weight:700;">Splatnosť</th>
+                <th style="text-align:left;padding:9px 16px;font-size:10.5px;text-transform:uppercase;letter-spacing:0.04em;color:#94A3B8;font-weight:700;">Stav</th>
+              </tr></thead>
+              <tbody>
+                <sc-for list="{{ clientCardV.invRows }}" as="i" hint-placeholder-count="3">
+                  <tr style="border-top:1px solid #EEF1F6;">
+                    <td class="num" style="padding:10px 16px;color:#334155;">{{ i.cislo }}</td>
+                    <td class="num" style="padding:10px 16px;text-align:right;font-weight:600;color:#0F1B3D;">{{ i.sumaFmt }}</td>
+                    <td class="num" style="padding:10px 16px;text-align:right;color:#334155;">{{ i.splatnostFmt }}</td>
+                    <td style="padding:10px 16px;"><span style="color:{{ i.stavColor }};font-weight:600;">{{ i.stavLabel }}</span><sc-if value="{{ i.overdue }}" hint-placeholder-val="{{ false }}"><span style="background:#FEE2E2;color:#DC2626;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:20px;margin-left:7px;white-space:nowrap;">po splatnosti</span></sc-if></td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+        </sc-if>
+
+        <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:15.5px;color:#0F1B3D;margin:18px 2px 10px;">Reklamácie</div>
+        <sc-if value="{{ clientCardV.clEmpty }}" hint-placeholder-val="{{ false }}">
+          <div style="background:#fff;border:1px dashed #E2E8F0;border-radius:12px;padding:16px;text-align:center;color:#9AA3B5;font-size:12.5px;">Žiadne reklamácie.</div>
+        </sc-if>
+        <sc-if value="{{ clientCardV.clAny }}" hint-placeholder-val="{{ false }}">
+          <div style="background:#fff;border:1px solid #E7E9EF;border-radius:12px;overflow:hidden;overflow-x:auto;">
+            <table style="width:100%;border-collapse:collapse;font-size:12.5px;min-width:480px;">
+              <thead><tr style="background:#FAFBFD;">
+                <th style="text-align:left;padding:9px 16px;font-size:10.5px;text-transform:uppercase;letter-spacing:0.04em;color:#94A3B8;font-weight:700;">Dátum</th>
+                <th style="text-align:left;padding:9px 16px;font-size:10.5px;text-transform:uppercase;letter-spacing:0.04em;color:#94A3B8;font-weight:700;">Prepravca</th>
+                <th style="text-align:left;padding:9px 16px;font-size:10.5px;text-transform:uppercase;letter-spacing:0.04em;color:#94A3B8;font-weight:700;">Popis</th>
+                <th style="text-align:right;padding:9px 16px;font-size:10.5px;text-transform:uppercase;letter-spacing:0.04em;color:#94A3B8;font-weight:700;">Suma</th>
+                <th style="text-align:left;padding:9px 16px;font-size:10.5px;text-transform:uppercase;letter-spacing:0.04em;color:#94A3B8;font-weight:700;">Stav</th>
+              </tr></thead>
+              <tbody>
+                <sc-for list="{{ clientCardV.clRows }}" as="cr" hint-placeholder-count="2">
+                  <tr style="border-top:1px solid #EEF1F6;">
+                    <td class="num" style="padding:10px 16px;color:#64748B;">{{ cr.datumFmt }}</td>
+                    <td style="padding:10px 16px;color:#334155;">{{ cr.carrier }}</td>
+                    <td style="padding:10px 16px;color:#5C6B7A;max-width:260px;">{{ cr.popis }}</td>
+                    <td class="num" style="padding:10px 16px;text-align:right;font-weight:600;color:#0F1B3D;">{{ cr.sumaFmt }}</td>
+                    <td style="padding:10px 16px;"><span style="background:{{ cr.badgeBg }};color:{{ cr.badgeColor }};font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;">{{ cr.badgeLabel }}</span></td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+        </sc-if>
+
+        <div style="font-size:11px;color:#9AA3B5;margin-top:14px;line-height:1.5;">Záznamy sa párujú podľa presného mena klienta (bez ohľadu na veľkosť písmen). Ak je klient v rôznych sekciách zapísaný odlišne, zjednoť názvy, aby sa karta poskladala celá.</div>
+      </div>
+    </div>
+  </sc-if>
+
   <!-- ===================== LOGIN GATE ===================== -->
   <sc-if value="{{ gate.open }}" hint-placeholder-val="{{ false }}">
     <div style="position:fixed;inset:0;background:#F7F8FB;z-index:95;display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto;">
@@ -874,8 +977,14 @@
         <sc-if value="{{ gate.hasError }}" hint-placeholder-val="{{ false }}">
           <div style="background:#FEE2E2;border:1px solid #FECACA;color:#B91C1C;font-size:12.5px;padding:10px 14px;border-radius:10px;margin-bottom:14px;line-height:1.5;">{{ gate.error }}</div>
         </sc-if>
+        <sc-if value="{{ gate.showRetry }}" hint-placeholder-val="{{ false }}">
+          <button onClick="{{ onFbRetry }}" style="width:100%;margin-bottom:14px;background:#fff;border:1px solid #E2E8F0;color:#334155;font-weight:600;font-size:13px;padding:10px;border-radius:10px;cursor:pointer;">Skúsiť znova</button>
+        </sc-if>
         <sc-if value="{{ gate.loading }}" hint-placeholder-val="{{ true }}">
-          <div style="text-align:center;padding:20px 0;color:#8A93A6;font-size:13.5px;">Pripájam sa a načítavam zdieľané dáta…</div>
+          <div>
+            <div style="text-align:center;padding:20px 0 6px;color:#8A93A6;font-size:13.5px;">Pripájam sa a načítavam zdieľané dáta…</div>
+            <div style="text-align:center;padding-bottom:14px;color:#B6BDCC;font-size:11.5px;">{{ gate.stage }}</div>
+          </div>
         </sc-if>
         <sc-if value="{{ gate.login }}" hint-placeholder-val="{{ false }}">
           <div>
@@ -886,6 +995,7 @@
             <input type="password" data-gate="pass" placeholder="Heslo" style="width:100%;font-size:13.5px;padding:10px 12px;border-radius:10px;border:1px solid #E2E8F0;">
             <button onClick="{{ onGateEmailLogin }}" style="width:100%;margin-top:11px;background:#EFF4FF;color:#1D4ED8;border:1px solid #DBE6FF;font-weight:600;font-size:13.5px;padding:11px;border-radius:12px;cursor:pointer;">Prihlásiť</button>
             <div style="font-size:11.5px;color:#9AA3B5;margin-top:13px;line-height:1.5;">Rovnaké prihlásenie ako v Cromwell týždennom reporte. Ak účet ešte nemáš, vytvor si ho najprv v reporte.</div>
+            <sc-if value="{{ gate.fileNote }}" hint-placeholder-val="{{ false }}"><div style="background:#FEF3C7;border:1px solid #FDE68A;color:#92400E;font-size:11.5px;padding:9px 12px;border-radius:10px;margin-top:10px;line-height:1.5;">Súbor je otvorený lokálne — Google prihlásenie tu nefunguje, použi e-mail a heslo. Plná verzia beží na webovej adrese cockpitu.</div></sc-if>
           </div>
         </sc-if>
       </div>
@@ -992,10 +1102,11 @@ class Component extends DCLogic {
       activeGoalCat:'it',
       data:this.seed(),
       modal:null,
-      saveLabel:'demo dáta',
-      fb:{status:'init',user:null,entries:[],week:this.fbDefaultWeek(),fObch:'',fStatus:'',fText:'',error:''},
+      saveLabel:'',
+      fb:{status:'init',user:null,entries:[],week:this.fbDefaultWeek(),fObch:'',fStatus:'',fText:'',error:'',stage:''},
       dataReady:false,
       fbUsers:[],
+      clientCard:null,
     };
   }
 
@@ -1334,30 +1445,46 @@ class Component extends DCLogic {
   fbDefaultWeek(){ const cur=this.isoWeekId(new Date()); const dow=new Date().getDay();
     return (dow===5||dow===6||dow===0)?cur:this.fbShiftWeek(cur,-1); }
 
+  fbArmWatch(){
+    clearTimeout(this._fbWatch);
+    this._fbWatch=setTimeout(()=>{
+      const st=this.state.fb.status;
+      const stuck=(st==='init'||st==='loading')||(st==='ready'&&!this.state.dataReady);
+      if(!stuck) return;
+      this._fbStarted=false;
+      const isFile=(typeof location!=='undefined'&&location.protocol==='file:');
+      this.setFb({status:'error',error:'Zaseklo sa na: „'+(this.state.fb.stage||'pripájanie')+'“. '+(isFile
+        ?'Súbor je otvorený lokálne (file://), kde prehliadač blokuje časti Firebase — otvor webovú adresu cockpitu.'
+        :'Skús „Skúsiť znova“, obnov stránku cez Ctrl+F5 a skontroluj pripojenie. Ak sa zasekáva na kroku 4, over Firestore security rules. Technický detail býva v konzole prehliadača (F12 → Console).')});
+    },15000);
+  }
   async fbInit(){
     if(this._fbStarted) return; this._fbStarted=true;
-    this.setFb({status:'loading'});
+    this.setFb({status:'loading',stage:'Krok 1/4 — načítavam Firebase knižnice…'});
+    this.fbArmWatch();
     try{
       const [appM,authM,fsM]=await Promise.all([
         import('https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js'),
         import('https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js'),
         import('https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js'),
       ]);
-      const app=appM.initializeApp(this.fbConfig());
+      this.setFb({stage:'Krok 2/4 — čakám na overenie prihlásenia…'});
+      const app=(appM.getApps&&appM.getApps().length)?appM.getApp():appM.initializeApp(this.fbConfig());
       this._fbAuth=authM.getAuth(app); this._fbDb=fsM.getFirestore(app); this._fbM={authM,fsM};
       authM.onAuthStateChanged(this._fbAuth,async (u)=>{
-        if(!u){ this.fbCleanup(); this._migrated=false; this.setFb({status:'nologin',user:null,entries:[]}); this.setState({dataReady:false,fbUsers:[]}); return; }
-        this.setFb({status:'loading'});
+        if(!u){ clearTimeout(this._fbWatch); this.fbCleanup(); this._migrated=false; this.setFb({status:'nologin',user:null,entries:[],stage:''}); this.setState({dataReady:false,fbUsers:[]}); return; }
+        this.fbArmWatch();
+        this.setFb({status:'loading',stage:'Krok 3/4 — overujem prístup účtu '+(u.email||'')+'…'});
         const role=await this.fbResolveAccess(u);
         if(!role){
           authM.signOut(this._fbAuth);
           this.setFb({status:'nologin',user:null,error:'Účet '+(u.email||'')+' nemá prístup do Kolos Cockpitu. Požiadaj administrátora o pridanie v sekcii Používatelia.'});
           return;
         }
-        this.setFb({status:'ready',user:{name:u.displayName||u.email,email:(u.email||'').toLowerCase(),role},error:''});
+        this.setFb({status:'ready',user:{name:u.displayName||u.email,email:(u.email||'').toLowerCase(),role},error:'',stage:'Krok 4/4 — čítam zdieľané dáta (kolosCockpit)…'});
         this.fbSubscribe(); this.cockpitSubscribe(); if(role==='admin') this.usersSubscribe();
       });
-    }catch(err){ this.setFb({status:'error',error:'Nepodarilo sa načítať Firebase: '+(err.message||err)}); }
+    }catch(err){ clearTimeout(this._fbWatch); this._fbStarted=false; this.setFb({status:'error',error:'Nepodarilo sa načítať Firebase: '+(err.message||err)+((typeof location!=='undefined'&&location.protocol==='file:')?' (súbor je otvorený lokálne — použi webovú adresu cockpitu)':'')}); }
   }
   fbSubscribe(){
     if(this._fbUnsub) this._fbUnsub();
@@ -1370,9 +1497,10 @@ class Component extends DCLogic {
         :('Chyba pri načítaní: '+(err.message||err.code))}); });
   }
   setFb(patch){ this.setState({fb:Object.assign({},this.state.fb,patch)}); }
-  onFbGoogle = ()=>{ if(location.protocol==='file:'){ this.setFb({error:'Google prihlásenie nefunguje z lokálneho súboru — otvor cockpit z web adresy (GitHub Pages), alebo použi prihlásenie e-mailom.'}); return; }
+  onFbRetry = ()=>{ this._fbStarted=false; this.setFb({status:'init',error:''}); this.fbInit(); };
+  onFbGoogle = ()=>{ if(!this._fbM){ this.setFb({error:'Firebase knižnice sa nenačítali — klikni na Skúsiť znova.'}); return; } if(location.protocol==='file:'){ this.setFb({error:'Google prihlásenie nefunguje z lokálneho súboru — otvor cockpit z web adresy (GitHub Pages), alebo použi prihlásenie e-mailom.'}); return; }
     const {authM}=this._fbM; authM.signInWithPopup(this._fbAuth,new authM.GoogleAuthProvider()).catch(err=>this.setFb({error:'Prihlásenie zlyhalo: '+(err.message||err.code)})); };
-  onFbEmailLogin = ()=>{ const e=document.querySelector('[data-fb="email"]'), p=document.querySelector('[data-fb="pass"]');
+  onFbEmailLogin = ()=>{ if(!this._fbM){ this.setFb({error:'Firebase knižnice sa nenačítali — klikni na Skúsiť znova.'}); return; } const e=document.querySelector('[data-fb="email"]'), p=document.querySelector('[data-fb="pass"]');
     if(!e||!e.value||!p||!p.value){ this.setFb({error:'Vyplň e-mail aj heslo.'}); return; }
     const {authM}=this._fbM; authM.signInWithEmailAndPassword(this._fbAuth,e.value.trim(),p.value)
       .catch(err=>this.setFb({error:'Prihlásenie zlyhalo: '+(err.code==='auth/invalid-credential'?'nesprávny e-mail alebo heslo':(err.message||err.code))})); };
@@ -1406,16 +1534,23 @@ class Component extends DCLogic {
     if(this._ckUnsub) this._ckUnsub();
     const {fsM}=this._fbM;
     this._ckUnsub=fsM.onSnapshot(fsM.collection(this._fbDb,'kolosCockpit'),(snap)=>{
-      if(snap.empty){ if(!this._migrated){ this._migrated=true; this.cockpitMigrate(); } return; }
-      const d=this.seed();
-      snap.docs.forEach(dc=>{ const data=dc.data(); if(data && data.v!==undefined) d[dc.id]=data.v; });
-      if(d.profitability){ d.profitability.opex=d.profitability.opex||[]; d.profitability.capex=d.profitability.capex||[]; }
-      const s0=this.seed(); if(!d.operations)d.operations=s0.operations; if(!d.cashflow)d.cashflow=s0.cashflow; if(!d.claims)d.claims=s0.claims;
-      this._lastSynced={}; Object.keys(d).forEach(k=>{ this._lastSynced[k]=JSON.stringify(d[k]); });
-      this.setState({data:d,dataReady:true});
-    },(err)=>{ this.setFb({error:(err.code==='permission-denied')
-      ?'Firestore zamietol prístup ku kolekcii kolosCockpit — skontroluj security rules (návod v priečinku).'
-      :('Chyba synchronizácie: '+(err.message||err.code))}); });
+      try{
+        if(snap.empty){ if(!this._migrated){ this._migrated=true; this.cockpitMigrate(); } return; }
+        const d=this.seed();
+        snap.docs.forEach(dc=>{ const data=dc.data(); if(data && data.v!==undefined) d[dc.id]=data.v; });
+        if(d.profitability){ d.profitability.opex=d.profitability.opex||[]; d.profitability.capex=d.profitability.capex||[]; }
+        const s0=this.seed(); if(!d.operations)d.operations=s0.operations; if(!d.cashflow)d.cashflow=s0.cashflow; if(!d.claims)d.claims=s0.claims;
+        this._lastSynced={}; Object.keys(d).forEach(k=>{ this._lastSynced[k]=JSON.stringify(d[k]); });
+        clearTimeout(this._fbWatch);
+        this.setFb({stage:'',error:''});
+        this.setState({data:d,dataReady:true});
+      }catch(e){ clearTimeout(this._fbWatch); console.error('kolosCockpit spracovanie:',e); this.setFb({status:'error',stage:'',error:'Chyba pri spracovaní zdieľaných dát: '+(e.message||e)}); }
+    },(err)=>{ clearTimeout(this._fbWatch); console.error('kolosCockpit snapshot:',err);
+      const msg=(err.code==='permission-denied')
+        ?'Firestore zamietol prístup ku kolekcii kolosCockpit — skontroluj security rules (návod v priečinku).'
+        :('Chyba synchronizácie: '+(err.message||err.code));
+      if(!this.state.dataReady){ this.setFb({status:'error',stage:'',error:msg}); }
+      else { this.setFb({error:msg}); } });
   }
   cockpitMigrate(){
     let d=null;
@@ -1424,6 +1559,8 @@ class Component extends DCLogic {
     if(d.profitability){ d.profitability.opex=d.profitability.opex||[]; d.profitability.capex=d.profitability.capex||[]; }
     const s0=this.seed(); if(!d.operations)d.operations=s0.operations; if(!d.cashflow)d.cashflow=s0.cashflow; if(!d.claims)d.claims=s0.claims;
     this._lastSynced={};
+    clearTimeout(this._fbWatch);
+    this.setFb({stage:'',error:''});
     this.setState({data:d,dataReady:true});
     setTimeout(()=>this.persist(),0);
   }
@@ -1435,6 +1572,7 @@ class Component extends DCLogic {
     },(err)=>{});
   }
   onGateEmailLogin = ()=>{
+    if(!this._fbM){ this.setFb({error:'Firebase knižnice sa nenačítali — klikni na Skúsiť znova.'}); return; }
     const e=document.querySelector('[data-gate="email"]'), p=document.querySelector('[data-gate="pass"]');
     if(!e||!e.value||!p||!p.value){ this.setFb({error:'Vyplň e-mail aj heslo.'}); return; }
     const {authM}=this._fbM;
@@ -1463,6 +1601,11 @@ class Component extends DCLogic {
       fsM.deleteDoc(fsM.doc(this._fbDb,'cockpitUsers',email)).catch(err=>alert('Nepodarilo sa odobrať: '+(err.message||err.code)));
     });
   };
+
+  /* ---------- klient 360° ---------- */
+  onClientOpen = (e)=>{ const n=e.currentTarget.dataset.client; if(n&&n!=='—') this.setState({clientCard:n}); };
+  onClientClose = ()=>{ this.setState({clientCard:null}); };
+  onClientOverlay = (e)=>{ if(e.target===e.currentTarget) this.setState({clientCard:null}); };
 
   /* ---------- render ---------- */
   renderVals(){
@@ -1587,11 +1730,47 @@ class Component extends DCLogic {
     const gate={ open:(fb.status!=='ready')||!S.dataReady,
       login:fb.status==='nologin',
       loading:(fb.status==='init'||fb.status==='loading')||(fb.status==='ready'&&!S.dataReady),
-      hasError:!!fb.error, error:fb.error||'' };
+      hasError:!!fb.error, error:fb.error||'',
+      stage:fb.stage||'',
+      showRetry:(!!fb.error)&&fb.status!=='ready',
+      fileNote:(typeof location!=='undefined'&&location.protocol==='file:') };
     const gateUserEmail=(fb.user||{}).email||'';
+    const _nm=((fb.user||{}).name||(fb.user||{}).email||'').trim();
+    const userInitials=_nm?_nm.split(/[\s.@_-]+/).filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join(''):'–';
     const meEmail=(fb.user||{}).email||'';
     const usersV={ rows:(S.fbUsers||[]).slice().sort((a,b)=>a.email.localeCompare(b.email)).map(u=>({
       email:u.email, role:u.role||'merchant', addedBy:u.addedBy||'—', isSelf:u.email===meEmail, notSelf:u.email!==meEmail })) };
+
+    // klient 360°
+    const ccName=S.clientCard;
+    let clientCardV={open:false,name:'',chips:[],zaznamy:[],zazEmpty:true,invRows:[],invEmpty:true,invAny:false,clRows:[],clEmpty:true,clAny:false,hasProfit:false,revenueFmt:'',costFmt:'',profitFmt:'',profitColor:'#059669',marginStr:''};
+    if(ccName){
+      const nrm=s=>String(s||'').trim().toLowerCase();
+      const key=nrm(ccName);
+      const ccEnt=fb.entries.filter(e=>nrm(e.client)===key).sort((a,b)=>String(b.weekId).localeCompare(String(a.weekId)));
+      const ccZaz=ccEnt.slice(0,8).map(e=>{const mt=stMeta(e.status);return{week:e.weekId||'—',salesperson:e.salesperson||e.ownerName||'—',badgeBg:mt.soft,badgeColor:mt.color,badgeLabel:mt.label,eventLines:String(e.events||'').split('\n').map(x=>x.trim()).filter(Boolean).slice(0,3)};});
+      const ccInvAll=((d.cashflow||{}).receivables||[]).filter(r=>nrm(r.klient)===key).sort((a,b)=>String(b.splatnost||'').localeCompare(String(a.splatnost||'')));
+      const ccInv=ccInvAll.map(r=>{const od=r.stav!=='uhradena'&&!!r.splatnost&&r.splatnost<tod;return{cislo:r.cislo||'—',sumaFmt:this.fmtMoney(r.suma),splatnostFmt:this.fmtDate(r.splatnost),stavLabel:r.stav==='uhradena'?'Uhradená':'Neuhradená',stavColor:r.stav==='uhradena'?'#059669':(od?'#DC2626':'#B45309'),overdue:od};});
+      const ccInvOpen=ccInvAll.filter(r=>r.stav!=='uhradena').reduce((s,r)=>s+(r.suma||0),0);
+      const ccInvOver=ccInvAll.filter(r=>r.stav!=='uhradena'&&!!r.splatnost&&r.splatnost<tod).reduce((s,r)=>s+(r.suma||0),0);
+      const ccClAll=(d.claims||[]).filter(c=>nrm(c.klient)===key).sort((a,b)=>String(b.datum).localeCompare(String(a.datum)));
+      const ccCl=ccClAll.map(c=>{const mt=this.sMeta(this.CLAIM_STATUSES,c.status);return{datumFmt:this.fmtDate(c.datum),carrier:c.carrier||'—',popis:c.popis||'',sumaFmt:this.fmtMoney(c.suma),badgeBg:mt.soft,badgeColor:mt.color,badgeLabel:mt.label};});
+      const ccOpenCl=ccClAll.filter(c=>c.status==='nova'||c.status==='riesi_sa').length;
+      const ccProf=((d.profitability||{}).byClient||[]).find(x=>nrm(x.klient)===key);
+      const ccPr=ccProf?((ccProf.revenue||0)-(ccProf.cost||0)):0;
+      const chips=[{label:'Záznamy Balíky: '+ccEnt.length,bg:'#E0EAFF',color:'#1D4ED8'},
+        {label:'Neuhradené: '+this.fmtMoney(ccInvOpen),bg:ccInvOpen>0?'#FEF3C7':'#EEF1F6',color:ccInvOpen>0?'#B45309':'#64748B'}];
+      if(ccInvOver>0)chips.push({label:'Po splatnosti: '+this.fmtMoney(ccInvOver),bg:'#FEE2E2',color:'#DC2626'});
+      chips.push({label:'Otvorené reklamácie: '+ccOpenCl,bg:ccOpenCl>0?'#FEE2E2':'#EEF1F6',color:ccOpenCl>0?'#DC2626':'#64748B'});
+      clientCardV={open:true,name:ccName,chips,
+        zaznamy:ccZaz,zazEmpty:ccZaz.length===0,
+        invRows:ccInv,invEmpty:ccInv.length===0,invAny:ccInv.length>0,
+        clRows:ccCl,clEmpty:ccCl.length===0,clAny:ccCl.length>0,
+        hasProfit:!!ccProf,
+        revenueFmt:ccProf?this.fmtMoney(ccProf.revenue):'',costFmt:ccProf?this.fmtMoney(ccProf.cost):'',
+        profitFmt:ccProf?this.fmtMoney(ccPr):'',profitColor:ccPr>=0?'#059669':'#DC2626',
+        marginStr:(ccProf&&ccProf.revenue)?((ccPr/ccProf.revenue*100).toFixed(1)+' %'):'—'};
+    }
 
     // modal fields decorate
     let modal=S.modal;
@@ -1615,8 +1794,9 @@ class Component extends DCLogic {
       onFbGoogle:this.onFbGoogle,onFbEmailLogin:this.onFbEmailLogin,onFbLogout:this.onFbLogout,
       onFbPrev:this.onFbPrev,onFbNext:this.onFbNext,onFbNow:this.onFbNow,
       onFbObch:this.onFbObch,onFbStat:this.onFbStat,onFbSearch:this.onFbSearch,
-      gate,gateUserEmail,onGateEmailLogin:this.onGateEmailLogin,
+      gate,gateUserEmail,userInitials,onGateEmailLogin:this.onGateEmailLogin,onFbRetry:this.onFbRetry,
       isUsers:tab==='users',usersV,onUserAdd:this.onUserAdd,onUserRole:this.onUserRole,onUserRemove:this.onUserRemove,
+      clientCardV,onClientOpen:this.onClientOpen,onClientClose:this.onClientClose,onClientOverlay:this.onClientOverlay,
       modalOpen:!!S.modal,modal:modal||{fields:[]},modalFormRef:this.modalFormRef,onModalCancel:this.onModalCancel,onOverlayClick:this.onOverlayClick,onModalPrimary:this.onModalPrimary,
     };
   }
