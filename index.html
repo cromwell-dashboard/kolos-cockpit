@@ -847,13 +847,15 @@
                 </div>
                 <span style="background:{{ e.badgeBg }};color:{{ e.badgeColor }};font-size:11.5px;font-weight:600;padding:4px 12px;border-radius:20px;white-space:nowrap;">{{ e.badgeLabel }}</span>
               </div>
-              <sc-if value="{{ e.hasComments }}" hint-placeholder-val="{{ false }}">
-                <div style="margin-top:12px;border-top:1px dashed #E7E9EF;padding-top:10px;">
-                  <sc-for list="{{ e.comments }}" as="c" hint-placeholder-count="1">
-                    <div style="font-size:12.5px;padding:4px 0;color:#334155;"><span style="color:#9AA3B5;font-size:11px;">{{ c.author }} · {{ c.tsFmt }}</span><br>{{ c.text }}</div>
-                  </sc-for>
+              <div style="margin-top:12px;border-top:1px dashed #E7E9EF;padding-top:10px;">
+                <sc-for list="{{ e.comments }}" as="c" hint-placeholder-count="1">
+                  <div style="font-size:12.5px;padding:4px 0;color:#334155;"><span style="color:#9AA3B5;font-size:11px;">{{ c.author }} · {{ c.tsFmt }}</span><br>{{ c.text }}</div>
+                </sc-for>
+                <div style="display:flex;gap:8px;margin-top:8px;">
+                  <input type="text" data-cin="{{ e.id }}" placeholder="Napísať komentár… (uloží sa do týždenného reportu)" style="flex:1;font-size:13px;padding:8px 11px;border-radius:9px;border:1px solid #E2E8F0;background:#fff;">
+                  <button data-id="{{ e.id }}" onClick="{{ onEntryComment }}" style="background:#EFF4FF;color:#1D4ED8;border:1px solid #DBE6FF;font-size:12.5px;font-weight:600;padding:0 14px;border-radius:9px;cursor:pointer;">Pridať</button>
                 </div>
-              </sc-if>
+              </div>
             </div>
           </sc-for>
           <sc-if value="{{ fbv.rowsEmpty }}" hint-placeholder-val="{{ false }}">
@@ -1450,6 +1452,23 @@ class Component extends DCLogic {
     {name:'status',label:'Status',type:'select',options:this.CLAIM_STATUSES.map(s=>({value:s.key,label:s.label}))},
   ]}); }
 
+  onEntryComment = async (e)=>{
+    const id=e.currentTarget.dataset.id;
+    const inp=document.querySelector('[data-cin="'+id+'"]');
+    const text=inp&&inp.value.trim(); if(!text)return;
+    if(!this._fbM){ alert('Firebase nie je pripravené.'); return; }
+    const {fsM}=this._fbM; const user=this.state.fb.user||{};
+    const crole=(['sef','admin','lider'].indexOf(user.reportRole)>=0)?user.reportRole:'obchodnik';
+    const comment={id:'c'+Math.random().toString(36).slice(2,8),author:user.name||user.email||'—',role:crole,text,ts:Date.now()};
+    try{
+      const ref=fsM.doc(this._fbDb,'entries',id);
+      const snap=await fsM.getDoc(ref);
+      const cur=snap.exists()?(snap.data().comments||[]):[];
+      await fsM.setDoc(ref,{comments:cur.concat([comment])},{merge:true});
+      if(inp)inp.value='';
+    }catch(err){ alert('Komentár sa nepodarilo uložiť: '+(err.code==='permission-denied'?'tento účet nemá právo zápisu do týždenného reportu.':(err.message||err.code))); }
+  };
+
   /* ---------- CSV import ---------- */
   onImport = (e)=>{ const kind=e.currentTarget.dataset.kind; const inp=document.createElement('input'); inp.type='file'; inp.accept='.csv,text/csv,text/plain';
     inp.onchange=()=>{ const f=inp.files&&inp.files[0]; if(!f)return; const r=new FileReader();
@@ -1540,7 +1559,10 @@ class Component extends DCLogic {
           this.setFb({status:'nologin',user:null,error:'Účet '+(u.email||'')+' nemá prístup do Kolos Cockpitu. Požiadaj administrátora o pridanie v sekcii Používatelia.'});
           return;
         }
-        this.setFb({status:'ready',user:{name:u.displayName||u.email,email:(u.email||'').toLowerCase(),role},error:'',stage:'Krok 4/4 — čítam zdieľané dáta (kolosCockpit)…'});
+        let repName=u.displayName||u.email, repRole='obchodnik';
+        try{ const _us=await this._fbM.fsM.getDoc(this._fbM.fsM.doc(this._fbDb,'users',u.uid));
+          if(_us.exists()){ const _ud=_us.data(); repName=_ud.name||repName; repRole=_ud.role||repRole; } }catch(e){}
+        this.setFb({status:'ready',user:{name:repName,email:(u.email||'').toLowerCase(),role,reportRole:repRole},error:'',stage:'Krok 4/4 — čítam zdieľané dáta (kolosCockpit)…'});
         this.fbSubscribe(); this.cockpitSubscribe(); if(role==='admin') this.usersSubscribe();
       });
     }catch(err){ clearTimeout(this._fbWatch); this._fbStarted=false; this.setFb({status:'error',error:'Nepodarilo sa načítať Firebase: '+(err.message||err)+((typeof location!=='undefined'&&location.protocol==='file:')?' (súbor je otvorený lokálne — použi webovú adresu cockpitu)':'')}); }
@@ -1949,7 +1971,7 @@ class Component extends DCLogic {
       cash,invoiceStatusOpts,onReceivableStatus:this.onReceivableStatus,onPayableStatus:this.onPayableStatus,onCashDelete:this.onCashDelete,onCashAdd:this.onCashAdd,
       claimsV,claimStatusOpts:this.CLAIM_STATUSES.map(s=>({value:s.key,label:s.label})),onClaimStatus:this.onClaimStatus,onClaimDelete:this.onClaimDelete,
       onImport:this.onImport,
-      isZaznamy:tab==='zaznamy',fbv,recentZaznamy,
+      isZaznamy:tab==='zaznamy',fbv,recentZaznamy,onEntryComment:this.onEntryComment,
       onFbGoogle:this.onFbGoogle,onFbEmailLogin:this.onFbEmailLogin,onFbLogout:this.onFbLogout,
       onFbPrev:this.onFbPrev,onFbNext:this.onFbNext,onFbNow:this.onFbNow,
       onFbObch:this.onFbObch,onFbStat:this.onFbStat,onFbSearch:this.onFbSearch,
