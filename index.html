@@ -233,6 +233,39 @@
       <!-- ============ GOALS ============ -->
       <sc-if value="{{ isGoals }}" hint-placeholder-val="{{ true }}">
       <div>
+        <div style="background:#fff;border:1px solid #E7E9EF;border-radius:20px;overflow:hidden;margin-bottom:18px;">
+          <div style="padding:16px 22px;border-bottom:1px solid #EEF1F6;">
+            <div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:17px;color:#0F1B3D;">Prehľad podľa zodpovedných</div>
+            <div style="font-size:12.5px;color:#8A93A6;margin-top:2px;">Všetky úlohy naprieč kategóriami — kto čo má a čo horí</div>
+          </div>
+          <div style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:13px;min-width:620px;">
+            <thead><tr style="background:#FAFBFD;">
+              <th style="text-align:left;padding:11px 22px;font-size:11px;text-transform:uppercase;letter-spacing:0.04em;color:#94A3B8;font-weight:700;">Zodpovedný</th>
+              <th style="text-align:right;padding:11px 22px;font-size:11px;text-transform:uppercase;letter-spacing:0.04em;color:#94A3B8;font-weight:700;">Úlohy spolu</th>
+              <th style="text-align:right;padding:11px 22px;font-size:11px;text-transform:uppercase;letter-spacing:0.04em;color:#94A3B8;font-weight:700;">Neplánované</th>
+              <th style="text-align:right;padding:11px 22px;font-size:11px;text-transform:uppercase;letter-spacing:0.04em;color:#94A3B8;font-weight:700;">Prebieha</th>
+              <th style="text-align:right;padding:11px 22px;font-size:11px;text-transform:uppercase;letter-spacing:0.04em;color:#94A3B8;font-weight:700;">Hotovo</th>
+              <th style="text-align:right;padding:11px 22px;font-size:11px;text-transform:uppercase;letter-spacing:0.04em;color:#94A3B8;font-weight:700;">Po termíne</th>
+              <th style="text-align:right;padding:11px 22px;font-size:11px;text-transform:uppercase;letter-spacing:0.04em;color:#94A3B8;font-weight:700;">Vysoká priorita</th>
+            </tr></thead>
+            <tbody>
+              <sc-for list="{{ ownerRows }}" as="o" hint-placeholder-count="4">
+                <tr style="border-top:1px solid #EEF1F6;">
+                  <td style="padding:12px 22px;font-weight:600;color:#0F1B3D;">{{ o.owner }}</td>
+                  <td class="num" style="padding:12px 22px;text-align:right;color:#334155;">{{ o.total }}</td>
+                  <td class="num" style="padding:12px 22px;text-align:right;color:#64748B;">{{ o.neplan }}</td>
+                  <td class="num" style="padding:12px 22px;text-align:right;color:#1D4ED8;font-weight:600;">{{ o.prebieha }}</td>
+                  <td class="num" style="padding:12px 22px;text-align:right;color:#059669;font-weight:600;">{{ o.hotovo }}</td>
+                  <td class="num" style="padding:12px 22px;text-align:right;font-weight:700;color:{{ o.lateColor }};">{{ o.late }}</td>
+                  <td class="num" style="padding:12px 22px;text-align:right;font-weight:700;color:{{ o.highColor }};">{{ o.high }}</td>
+                </tr>
+              </sc-for>
+            </tbody>
+          </table>
+          </div>
+        </div>
+
         <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px;">
           <sc-for list="{{ goalCats }}" as="g" hint-placeholder-count="7">
             <button data-cat="{{ g.key }}" onClick="{{ onGoalCat }}" style="font-size:12.5px;font-weight:600;padding:8px 14px;border-radius:10px;cursor:pointer;border:1px solid {{ g.border }};background:{{ g.bg }};color:{{ g.color }};">{{ g.label }}</button>
@@ -242,11 +275,15 @@
           <div style="background:#fff;border:1px solid #E7E9EF;border-radius:16px;padding:18px 20px;margin-bottom:12px;">
             <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start;">
               <div style="flex:1;min-width:220px;">
-                <div style="font-weight:700;font-size:15px;color:#0F1B3D;">{{ t.name }}</div>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                  <span style="background:{{ t.prioBg }};color:{{ t.prioColor }};font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:20px;text-transform:uppercase;letter-spacing:0.03em;">{{ t.prioLabel }}</span>
+                  <sc-if value="{{ t.isLate }}" hint-placeholder-val="{{ false }}"><span style="background:#FEE2E2;color:#B91C1C;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:20px;">PO TERMÍNE</span></sc-if>
+                </div>
+                <div style="font-weight:700;font-size:15px;color:#0F1B3D;margin-top:6px;">{{ t.name }}</div>
                 <div style="color:#5C6B7A;font-size:13px;margin-top:4px;max-width:620px;line-height:1.5;">{{ t.description }}</div>
                 <div style="display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:#8A93A6;margin-top:9px;">
                   <span>Zodpovedný: <b style="color:#334155;">{{ t.zodpovedny }}</b></span>
-                  <span>Termín: <b style="color:#334155;">{{ t.terminFmt }}</b></span>
+                  <span>Termín: <b style="color:{{ t.terminColor }};">{{ t.terminFmt }}</b></span>
                 </div>
               </div>
               <div style="display:flex;align-items:center;gap:8px;">
@@ -258,9 +295,11 @@
               </div>
             </div>
             <div style="margin-top:12px;border-top:1px dashed #E7E9EF;padding-top:11px;">
-              <sc-for list="{{ t.comments }}" as="c" hint-placeholder-count="1">
-                <div style="font-size:12.5px;padding:5px 0;color:#334155;"><span style="color:#9AA3B5;font-size:11px;">{{ c.autor }} · {{ c.datumFmt }}</span><br>{{ c.text }}</div>
-              </sc-for>
+              <div>
+                <sc-for list="{{ t.comments }}" as="c" hint-placeholder-count="1">
+                  <div style="font-size:12.5px;padding:5px 0;color:#334155;"><span style="color:#9AA3B5;font-size:11px;">{{ c.autor }} · {{ c.datumFmt }}</span><br>{{ c.text }}</div>
+                </sc-for>
+              </div>
               <div style="display:flex;gap:8px;margin-top:8px;">
                 <input type="text" data-cin="{{ t.id }}" placeholder="Napísať komentár…" style="flex:1;font-size:13px;padding:8px 11px;border-radius:9px;border:1px solid #E2E8F0;background:#fff;">
                 <button data-id="{{ t.id }}" onClick="{{ onTaskComment }}" style="background:#EFF4FF;color:#1D4ED8;border:1px solid #DBE6FF;font-size:12.5px;font-weight:600;padding:0 14px;border-radius:9px;cursor:pointer;">Pridať</button>
@@ -832,12 +871,16 @@
             </select>
             <input type="text" onInput="{{ onFbSearch }}" placeholder="Hľadať klienta alebo text…" style="flex:1;min-width:200px;font-size:13px;padding:8px 12px;border-radius:10px;border:1px solid #E2E8F0;background:#fff;">
           </div>
+          <div style="margin:-6px 2px 14px;">
+            <button onClick="{{ onFbCarry }}" style="background:{{ fbv.carryBg }};border:1px solid {{ fbv.carryBorder }};color:{{ fbv.carryColor }};font-size:12.5px;font-weight:600;padding:7px 13px;border-radius:20px;cursor:pointer;">{{ fbv.carryLabel }}</button>
+          </div>
 
           <sc-for list="{{ fbv.rows }}" as="e" hint-placeholder-count="4">
             <div style="background:#fff;border:1px solid #E7E9EF;border-radius:16px;padding:18px 20px;margin-bottom:12px;">
               <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start;">
                 <div style="flex:1;min-width:220px;">
                   <div style="font-weight:700;font-size:15px;color:#0F1B3D;"><button data-client="{{ e.client }}" onClick="{{ onClientOpen }}" style="background:none;border:none;padding:0;font-weight:700;font-size:15px;color:#2563EB;cursor:pointer;text-align:left;font-family:inherit;">{{ e.client }}</button> <span style="color:#9AA3B5;font-weight:500;">— {{ e.salesperson }}</span></div>
+                  <sc-if value="{{ e.carried }}" hint-placeholder-val="{{ false }}"><div style="display:inline-block;background:#EEF1F6;color:#64748B;font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;margin-top:5px;">↳ {{ e.carriedLabel }}</div></sc-if>
                   <div style="margin-top:7px;">
                     <sc-for list="{{ e.eventLines }}" as="ln" hint-placeholder-count="2">
                       <div style="color:#5C6B7A;font-size:13px;line-height:1.55;max-width:680px;padding:1.5px 0;">• {{ ln }}</div>
@@ -848,9 +891,11 @@
                 <span style="background:{{ e.badgeBg }};color:{{ e.badgeColor }};font-size:11.5px;font-weight:600;padding:4px 12px;border-radius:20px;white-space:nowrap;">{{ e.badgeLabel }}</span>
               </div>
               <div style="margin-top:12px;border-top:1px dashed #E7E9EF;padding-top:10px;">
-                <sc-for list="{{ e.comments }}" as="c" hint-placeholder-count="1">
-                  <div style="font-size:12.5px;padding:4px 0;color:#334155;"><span style="color:#9AA3B5;font-size:11px;">{{ c.author }} · {{ c.tsFmt }}</span><br>{{ c.text }}</div>
-                </sc-for>
+                <div>
+                  <sc-for list="{{ e.comments }}" as="c" hint-placeholder-count="1">
+                    <div style="font-size:12.5px;padding:4px 0;color:#334155;"><span style="color:#9AA3B5;font-size:11px;">{{ c.author }} · {{ c.tsFmt }}</span><br>{{ c.text }}</div>
+                  </sc-for>
+                </div>
                 <div style="display:flex;gap:8px;margin-top:8px;">
                   <input type="text" data-cin="{{ e.id }}" placeholder="Napísať komentár… (uloží sa do týždenného reportu)" style="flex:1;font-size:13px;padding:8px 11px;border-radius:9px;border:1px solid #E2E8F0;background:#fff;">
                   <button data-id="{{ e.id }}" onClick="{{ onEntryComment }}" style="background:#EFF4FF;color:#1D4ED8;border:1px solid #DBE6FF;font-size:12.5px;font-weight:600;padding:0 14px;border-radius:9px;cursor:pointer;">Pridať</button>
@@ -1113,6 +1158,11 @@ class Component extends DCLogic {
       {key:'neaktivny', label:'Neaktívny', color:'#64748B', soft:'#EEF1F6'},
       {key:'stratny', label:'Stratený', color:'#DC2626', soft:'#FEE2E2'},
     ];
+    this.TASK_PRIORITIES = [
+      {key:'high',   label:'Vysoká',  color:'#B91C1C', soft:'#FEE2E2', rank:0},
+      {key:'medium', label:'Stredná', color:'#B45309', soft:'#FEF3C7', rank:1},
+      {key:'low',    label:'Nízka',   color:'#475569', soft:'#EEF1F6', rank:2},
+    ];
     this.TASK_STATUSES = [
       {key:'neplan', label:'Neplánované', color:'#64748B', soft:'#EEF1F6'},
       {key:'prebieha', label:'Prebieha', color:'#1D4ED8', soft:'#DBEAFE'},
@@ -1159,7 +1209,7 @@ class Component extends DCLogic {
       data:this.seed(),
       modal:null,
       saveLabel:'',
-      fb:{status:'init',user:null,entries:[],week:this.fbDefaultWeek(),fObch:'',fStatus:'',fText:'',error:'',stage:''},
+      fb:{status:'init',user:null,entries:[],week:this.fbDefaultWeek(),fObch:'',fStatus:'',fText:'',error:'',stage:'',carry:true},
       dataReady:false,
       fbUsers:[],
       clientCard:null,
@@ -1211,7 +1261,7 @@ class Component extends DCLogic {
       ],
       goals:{
         it:[
-          {id:this.uid(),name:'Natívna Shoptet Logistics integrácia',description:'Vytvoriť priamu API integráciu s cieľom obísť generický Shoptet konektor a znížiť latenciu objednávok.',zodpovedny:'Dominik (IT)',termin:'2026-08-15',status:'prebieha',comments:[{text:'Dokumentácia od Shoptetu prevzatá, backend endpoint v návrhu.',autor:'Dominik',datum:'2026-07-01'}]},
+          {id:this.uid(),name:'Natívna Shoptet Logistics integrácia',description:'Vytvoriť priamu API integráciu s cieľom obísť generický Shoptet konektor a znížiť latenciu objednávok.',zodpovedny:'Dominik (IT)',termin:'2026-08-15',priorita:'high',status:'prebieha',comments:[{text:'Dokumentácia od Shoptetu prevzatá, backend endpoint v návrhu.',autor:'Dominik',datum:'2026-07-01'}]},
           {id:this.uid(),name:'KOLOS Bid — MVP architektúra',description:'Navrhnúť dátový model pre C2C aukčný modul (carrier bidding marketplace).',zodpovedny:'Dominik (IT)',termin:'2026-09-30',status:'neplan',comments:[]},
         ],
         produkt:[
@@ -1219,7 +1269,7 @@ class Component extends DCLogic {
           {id:this.uid(),name:'Definícia UX pre KOLOS Bid',description:'Wireframe pre C2C aukčný modul, prepojenie na existujúci portál.',zodpovedny:'Richard',termin:'2026-09-15',status:'neplan',comments:[]},
         ],
         operations:[
-          {id:this.uid(),name:'Optimalizácia zvozovej trasy Bratislava',description:'Zosúladiť časy zvozu s Peter-om tak, aby jeden vodič pokryl viac klientov denne.',zodpovedny:'Peter',termin:'2026-07-20',status:'meskanie',comments:[{text:'Čaká sa na dáta o priemernom počte zástavok za deň.',autor:'Peter',datum:'2026-07-02'}]},
+          {id:this.uid(),name:'Optimalizácia zvozovej trasy Bratislava',description:'Zosúladiť časy zvozu s Peter-om tak, aby jeden vodič pokryl viac klientov denne.',zodpovedny:'Peter',termin:'2026-07-20',priorita:'high',status:'meskanie',comments:[{text:'Čaká sa na dáta o priemernom počte zástavok za deň.',autor:'Peter',datum:'2026-07-02'}]},
           {id:this.uid(),name:'Nábor Operations/Logistics manažéra',description:'Obsadiť pozíciu zodpovednú za carrier maticu a prevádzkovú koordináciu.',zodpovedny:'Richard',termin:'2026-08-31',status:'prebieha',comments:[]},
         ],
         fakturacia:[
@@ -1230,7 +1280,7 @@ class Component extends DCLogic {
           {id:this.uid(),name:'Referral program pre existujúcich klientov',description:'Motivovať aktívnych klientov odporučiť KOLOS ďalším e-shopom výmenou za zľavu.',zodpovedny:'Martina',termin:'2026-09-01',status:'neplan',comments:[]},
         ],
         sales:[
-          {id:this.uid(),name:'Uzavrieť 5 nových B2B zmlúv v Q3',description:'Fokus na klientov s objemom nad 500 balíkov/mesiac.',zodpovedny:'Peter, Martina, Jakub',termin:'2026-09-30',status:'prebieha',comments:[]},
+          {id:this.uid(),name:'Uzavrieť 5 nových B2B zmlúv v Q3',description:'Fokus na klientov s objemom nad 500 balíkov/mesiac.',zodpovedny:'Peter, Martina, Jakub',termin:'2026-09-30',priorita:'high',status:'prebieha',comments:[]},
         ],
         ine:[
           {id:this.uid(),name:'Právne posúdenie zmluvy s Cromwell Group',description:'Overiť podmienky spolupráce a poštovú licenciu pred rozšírením objemov.',zodpovedny:'Richard',termin:'2026-07-25',status:'neplan',comments:[]},
@@ -1335,7 +1385,12 @@ class Component extends DCLogic {
 
   /* ---------- comments ---------- */
   onMeetingComment = (e)=>{ const id=e.currentTarget.dataset.id; const inp=document.querySelector('[data-cin="'+id+'"]'); if(inp&&inp.value.trim()){ const v=inp.value.trim(); this.mutate(d=>{const m=d.meetings.find(x=>x.id===id); m.comments.push({text:v,autor:m.obchodnik,datum:this.today()});}); } };
-  onTaskComment = (e)=>{ const id=e.currentTarget.dataset.id, cat=this.state.activeGoalCat; const inp=document.querySelector('[data-cin="'+id+'"]'); if(inp&&inp.value.trim()){ const v=inp.value.trim(); this.mutate(d=>{const t=d.goals[cat].find(x=>x.id===id); t.comments.push({text:v,autor:t.zodpovedny||'—',datum:this.today()});}); } };
+  onTaskComment = (e)=>{ const id=e.currentTarget.dataset.id, cat=this.state.activeGoalCat;
+    const inp=document.querySelector('[data-cin="'+id+'"]'); if(!inp||!inp.value.trim())return;
+    const v=inp.value.trim(); const who=((this.state.fb.user||{}).name)||((this.state.fb.user||{}).email)||'—';
+    this.mutate(d=>{const t=(d.goals[cat]||[]).find(x=>x.id===id); if(!t)return;
+      t.comments=(t.comments||[]).concat([{id:'c'+Math.random().toString(36).slice(2,8),text:v,autor:who,datum:this.today()}]);});
+    inp.value=''; };
 
   /* ---------- modal core ---------- */
   confirm(title,message,onConfirm){ this._confirmFn=onConfirm; this.setState({modal:{kind:'confirm',title,message,isConfirm:true,hasFields:false,saveLabel:'Potvrdiť'}}); }
@@ -1348,7 +1403,7 @@ class Component extends DCLogic {
   saveModal(m){
     const v=this.readForm();
     if(m.kind==='addMeeting'){ if(!v.klient||!v.obchodnik)return; this.mutate(d=>d.meetings.push({id:this.uid(),obchodnik:v.obchodnik,klient:v.klient,datum:v.datum||this.today(),poznamka:v.poznamka||'',status:v.status||'novy',comments:[]})); }
-    else if(m.kind==='addTask'){ if(!v.name)return; const cat=v.kategoria||this.state.activeGoalCat; this.mutate(d=>{d.goals[cat]=d.goals[cat]||[]; d.goals[cat].push({id:this.uid(),name:v.name,description:v.description||'',zodpovedny:v.zodpovedny||'—',termin:v.termin||'',status:v.status||'neplan',comments:[]});}); this.setState({activeGoalCat:cat}); }
+    else if(m.kind==='addTask'){ if(!v.name)return; const cat=v.kategoria||this.state.activeGoalCat; this.mutate(d=>{d.goals[cat]=d.goals[cat]||[]; d.goals[cat].push({id:this.uid(),name:v.name,description:v.description||'',zodpovedny:v.zodpovedny||'—',termin:v.termin||'',priorita:v.priorita||'medium',status:v.status||'neplan',comments:[]});}); this.setState({activeGoalCat:cat}); }
     else if(m.kind==='addClient'){ if(!v.klient)return; this.mutate(d=>d.profitability.byClient.push({klient:v.klient,revenue:+v.revenue||0,cost:+v.cost||0})); }
     else if(m.kind==='addShipment'){ if(!v.typ)return; this.mutate(d=>d.profitability.byShipment.push({typ:v.typ,pocet:+v.pocet||0,revenue:+v.revenue||0,cost:+v.cost||0})); }
     else if(m.kind==='addOther'){ if(!v.polozka)return; this.mutate(d=>d.profitability.other.push({polozka:v.polozka,suma:+v.suma||0,poznamka:v.poznamka||''})); }
@@ -1361,7 +1416,7 @@ class Component extends DCLogic {
     else if(m.kind==='addReceivable'){ if(!v.klient)return; this.mutate(d=>d.cashflow.receivables.push({id:this.uid(),klient:v.klient,cislo:v.cislo||'',suma:+v.suma||0,vystavena:v.vystavena||this.today(),splatnost:v.splatnost||'',stav:v.stav||'neuhradena'})); }
     else if(m.kind==='addPayable'){ if(!v.carrier)return; this.mutate(d=>d.cashflow.payables.push({id:this.uid(),carrier:v.carrier,cislo:v.cislo||'',suma:+v.suma||0,splatnost:v.splatnost||'',stav:v.stav||'neuhradena'})); }
     else if(m.kind==='addClaim'){ if(!v.klient)return; this.mutate(d=>d.claims.push({id:this.uid(),klient:v.klient,carrier:v.carrier||'',datum:v.datum||this.today(),popis:v.popis||'',suma:+v.suma||0,status:v.status||'nova',vyriesene:(v.status==='uznana'||v.status==='zamietnuta')?this.today():''})); }
-    else if(m.kind==='editTask'){ const cat=this.state.activeGoalCat; this.mutate(d=>{const t=(d.goals[cat]||[]).find(x=>x.id===m.id); if(t){t.name=v.name||t.name;t.description=v.description||'';t.zodpovedny=v.zodpovedny||'—';t.termin=v.termin||'';t.status=v.status||t.status;}}); }
+    else if(m.kind==='editTask'){ const cat=this.state.activeGoalCat; this.mutate(d=>{const t=(d.goals[cat]||[]).find(x=>x.id===m.id); if(t){t.name=v.name||t.name;t.description=v.description||'';t.zodpovedny=v.zodpovedny||'—';t.termin=v.termin||'';t.priorita=v.priorita||t.priorita||'medium';t.status=v.status||t.status;}}); }
     else if(m.kind==='editReceivable'){ this.mutate(d=>{const r=d.cashflow.receivables.find(x=>x.id===m.id); if(r){r.klient=v.klient||r.klient;r.cislo=v.cislo||'';r.suma=+v.suma||0;r.vystavena=v.vystavena||'';r.splatnost=v.splatnost||'';r.stav=v.stav||r.stav;}}); }
     else if(m.kind==='editPayable'){ this.mutate(d=>{const r=d.cashflow.payables.find(x=>x.id===m.id); if(r){r.carrier=v.carrier||r.carrier;r.cislo=v.cislo||'';r.suma=+v.suma||0;r.splatnost=v.splatnost||'';r.stav=v.stav||r.stav;}}); }
     else if(m.kind==='editClaim'){ this.mutate(d=>{const c=d.claims.find(x=>x.id===m.id); if(c){c.klient=v.klient||c.klient;c.carrier=v.carrier||'';c.datum=v.datum||c.datum;c.popis=v.popis||'';c.suma=+v.suma||0;const ns=v.status||c.status;if(ns!==c.status){c.status=ns;c.vyriesene=(ns==='uznana'||ns==='zamietnuta')?this.today():'';}}}); }
@@ -1384,6 +1439,7 @@ class Component extends DCLogic {
     {name:'description',label:'Popis',type:'textarea',placeholder:'Čo presne treba dosiahnuť a prečo…'},
     {name:'zodpovedny',label:'Zodpovedný',type:'text',placeholder:'napr. Richard'},
     {name:'termin',label:'Termín dokončenia',type:'date'},
+    {name:'priorita',label:'Priorita',type:'select',value:'medium',options:this.TASK_PRIORITIES.map(p=>({value:p.key,label:p.label}))},
     {name:'status',label:'Status',type:'select',options:this.TASK_STATUSES.map(s=>({value:s.key,label:s.label}))},
   ]}); }
   addCarrier(){ this.openModal({kind:'addCarrier',title:'Pridať prepravcu',saveLabel:'Pridať',fields:this.carrierFields(null)}); }
@@ -1592,6 +1648,7 @@ class Component extends DCLogic {
   onFbObch = (e)=>{ this.setFb({fObch:e.currentTarget.value}); };
   onFbStat = (e)=>{ this.setFb({fStatus:e.currentTarget.value}); };
   onFbSearch = (e)=>{ this.setFb({fText:e.currentTarget.value}); };
+  onFbCarry = ()=>{ this.setFb({carry:this.state.fb.carry===false}); };
 
   /* ---------- zdieľané dáta: prístup, synchronizácia, používatelia ---------- */
   async fbResolveAccess(u){
@@ -1713,6 +1770,7 @@ class Component extends DCLogic {
       {name:'description',label:'Popis',type:'textarea',value:t.description},
       {name:'zodpovedny',label:'Zodpovedný',type:'text',value:t.zodpovedny},
       {name:'termin',label:'Termín',type:'date',value:t.termin},
+      {name:'priorita',label:'Priorita',type:'select',value:t.priorita||'medium',options:this.TASK_PRIORITIES.map(p=>({value:p.key,label:p.label}))},
       {name:'status',label:'Status',type:'select',value:t.status,options:this.TASK_STATUSES.map(s=>({value:s.key,label:s.label}))},
     ]}); };
   onInvoiceEdit = (e)=>{ const g=e.currentTarget.dataset.group, id=e.currentTarget.dataset.id; const r=(this.state.data.cashflow[g]||[]).find(x=>x.id===id); if(!r)return;
@@ -1791,7 +1849,23 @@ class Component extends DCLogic {
 
     // goals
     const goalCats=this.GOAL_CATEGORIES.map(c=>({key:c.key,label:c.label,active:c.key===S.activeGoalCat,bg:c.key===S.activeGoalCat?'#E0EAFF':'#fff',border:c.key===S.activeGoalCat?'#2563EB':'#E2E8F0',color:c.key===S.activeGoalCat?'#1D4ED8':'#5C6B7A'}));
-    const tasks=(d.goals[S.activeGoalCat]||[]).map(t=>({id:t.id,name:t.name,description:t.description,zodpovedny:t.zodpovedny,status:t.status,terminFmt:this.fmtDate(t.termin),comments:t.comments.map(c=>({autor:c.autor,text:c.text,datumFmt:this.fmtDate(c.datum)}))}));
+    const _tod=this.today();
+    const prMeta=k=>this.TASK_PRIORITIES.find(p=>p.key===k)||this.TASK_PRIORITIES[1];
+    const tasks=(d.goals[S.activeGoalCat]||[]).slice()
+      .sort((a,b)=>prMeta(a.priorita).rank-prMeta(b.priorita).rank||String(a.termin||'9999').localeCompare(String(b.termin||'9999')))
+      .map(t=>{const pm=prMeta(t.priorita); const late=!!t.termin&&t.termin<_tod&&t.status!=='hotovo';
+        return{id:t.id,name:t.name,description:t.description,zodpovedny:t.zodpovedny,status:t.status,
+          prioBg:pm.soft,prioColor:pm.color,prioLabel:pm.label,isLate:late,
+          terminFmt:this.fmtDate(t.termin),terminColor:late?'#DC2626':'#334155',
+          comments:(t.comments||[]).map(c=>({autor:c.autor,text:c.text,datumFmt:this.fmtDate(c.datum)}))};});
+    const _allTasks=[]; Object.keys(d.goals||{}).forEach(k=>(d.goals[k]||[]).forEach(t=>_allTasks.push(t)));
+    const byOwner={};
+    _allTasks.forEach(t=>{ const o=(t.zodpovedny||'—'); const r=byOwner[o]=byOwner[o]||{total:0,prebieha:0,neplan:0,hotovo:0,late:0,high:0};
+      r.total++; if(t.status==='prebieha')r.prebieha++; if(t.status==='neplan')r.neplan++; if(t.status==='hotovo')r.hotovo++;
+      if(t.termin&&t.termin<_tod&&t.status!=='hotovo')r.late++; if((t.priorita||'medium')==='high'&&t.status!=='hotovo')r.high++; });
+    const ownerRows=Object.entries(byOwner).map(([owner,x])=>({owner,total:x.total,prebieha:x.prebieha,neplan:x.neplan,hotovo:x.hotovo,late:x.late,high:x.high,
+      lateColor:x.late>0?'#DC2626':'#CBD5E1',highColor:x.high>0?'#B91C1C':'#CBD5E1'}))
+      .sort((a,b)=>b.late-a.late||b.total-a.total);
     const taskStatusOpts=this.TASK_STATUSES.map(s=>({value:s.key,label:s.label}));
 
     // profit
@@ -1856,7 +1930,18 @@ class Component extends DCLogic {
     // Balíky — záznamy (Firestore)
     const fb=S.fb;
     const stMeta=id=>this.REPORT_STATUSES.find(s=>s.id===id)||this.REPORT_STATUSES[0];
-    const wkEntries=fb.entries.filter(e=>e.weekId===fb.week);
+    const OPEN_ST=['lead','ponuka','jednanie','potvrdene','pozastavene'];
+    const curW=fb.entries.filter(e=>e.weekId===fb.week);
+    const inWeek={}; curW.forEach(e=>{inWeek[String(e.client||'').trim().toLowerCase()]=true;});
+    const carried=[];
+    if(fb.carry!==false){
+      const latest={};
+      fb.entries.filter(e=>String(e.weekId||'')<fb.week).forEach(e=>{
+        const k=String(e.client||'').trim().toLowerCase(); if(!k||inWeek[k])return;
+        if(!latest[k]||String(e.weekId)>String(latest[k].weekId))latest[k]=e; });
+      Object.keys(latest).forEach(k=>{ const e=latest[k]; if(OPEN_ST.indexOf(e.status)>=0) carried.push({...e,_carried:true}); });
+    }
+    const wkEntries=curW.concat(carried);
     const q=(fb.fText||'').toLowerCase();
     const fRows=wkEntries
       .filter(e=>!fb.fObch||String(e.salesperson||'').indexOf(fb.fObch)>=0)
@@ -1865,6 +1950,7 @@ class Component extends DCLogic {
       .sort((a,b)=>String(a.client||'').localeCompare(String(b.client||''),'sk'))
       .map(e=>{const mt=stMeta(e.status);
         return {id:e.id,client:e.client||'—',salesperson:e.salesperson||e.ownerName||'—',
+          carried:!!e._carried,carriedLabel:e._carried?('prenesené z '+(e.weekId||'—')):'',
           eventLines:String(e.events||'').split('\n').map(s=>s.trim()).filter(Boolean),
           badgeBg:mt.soft,badgeColor:mt.color,badgeLabel:mt.label,
           updatedFmt:e.updatedAt?new Date(e.updatedAt).toLocaleDateString('sk-SK'):'—',
@@ -1881,8 +1967,10 @@ class Component extends DCLogic {
       isReady:fb.status==='ready',showError:!!fb.error,error:fb.error,
       userName:fb.user?fb.user.name:'',weekIdStr:fb.week,weekLabel:this.fbWeekLabel(fb.week),
       statusChips,obchOpts,fObch:fb.fObch,fStatus:fb.fStatus,
+      carryLabel:(fb.carry!==false)?('✓ Vrátane otvorených z minulých týždňov ('+carried.length+')'):'Zobraziť aj otvorené z minulých týždňov',
+      carryBg:(fb.carry!==false)?'#E0EAFF':'#fff',carryBorder:(fb.carry!==false)?'#2563EB':'#E2E8F0',carryColor:(fb.carry!==false)?'#1D4ED8':'#5C6B7A',
       statusOpts:this.REPORT_STATUSES.map(s=>({value:s.id,label:s.label})),
-      rows:fRows,rowsEmpty:fRows.length===0,repRows:fbRepRows,repEmpty:fbRepRows.length===0};
+      rows:fRows,rowsEmpty:fRows.length===0,repRows:fbRepRows,repEmpty:fbRepRows.length===0,carryOn:fb.carry!==false,carriedCount:carried.length};
 
     // login gate + používatelia
     const gate={ open:(fb.status!=='ready')||!S.dataReady,
@@ -1974,7 +2062,8 @@ class Component extends DCLogic {
       isZaznamy:tab==='zaznamy',fbv,recentZaznamy,onEntryComment:this.onEntryComment,
       onFbGoogle:this.onFbGoogle,onFbEmailLogin:this.onFbEmailLogin,onFbLogout:this.onFbLogout,
       onFbPrev:this.onFbPrev,onFbNext:this.onFbNext,onFbNow:this.onFbNow,
-      onFbObch:this.onFbObch,onFbStat:this.onFbStat,onFbSearch:this.onFbSearch,
+      onFbObch:this.onFbObch,onFbStat:this.onFbStat,onFbSearch:this.onFbSearch,onFbCarry:this.onFbCarry,
+      ownerRows:ownerRows,
       gate,gateUserEmail,userInitials,onGateEmailLogin:this.onGateEmailLogin,onFbRetry:this.onFbRetry,
       isUsers:tab==='users',usersV,onUserAdd:this.onUserAdd,onUserRole:this.onUserRole,onUserRemove:this.onUserRemove,
       clientCardV,onClientOpen:this.onClientOpen,onClientClose:this.onClientClose,onClientOverlay:this.onClientOverlay,
