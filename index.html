@@ -295,9 +295,12 @@
               </div>
             </div>
             <div style="margin-top:12px;border-top:1px dashed #E7E9EF;padding-top:11px;">
+              <sc-if value="{{ t.hasComments }}" hint-placeholder-val="{{ false }}">
+                <div style="font-size:10.5px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:#94A3B8;margin-bottom:4px;">{{ t.commentsHead }}</div>
+              </sc-if>
               <div>
                 <sc-for list="{{ t.comments }}" as="c" hint-placeholder-count="1">
-                  <div style="font-size:12.5px;padding:5px 0;color:#334155;"><span style="color:#9AA3B5;font-size:11px;">{{ c.autor }} · {{ c.datumFmt }}</span><br>{{ c.text }}</div>
+                  <div style="font-size:12.5px;padding:5px 0;border-bottom:1px solid #F4F6FA;color:#334155;"><span style="color:#9AA3B5;font-size:11px;">{{ c.autor }} · {{ c.datumFmt }}</span><br>{{ c.text }}</div>
                 </sc-for>
               </div>
               <div style="display:flex;gap:8px;margin-top:8px;">
@@ -1216,6 +1219,16 @@ class Component extends DCLogic {
     };
   }
 
+  seedOnce(){ if(!this._seedCache) this._seedCache=this.seed(); return JSON.parse(JSON.stringify(this._seedCache)); }
+  normalizeData(d){
+    const s0=this.seedOnce();
+    if(!d.operations)d.operations=s0.operations;
+    if(!d.cashflow)d.cashflow=s0.cashflow;
+    if(!d.claims)d.claims=s0.claims;
+    if(d.profitability){ d.profitability.opex=d.profitability.opex||[]; d.profitability.capex=d.profitability.capex||[]; }
+    Object.keys(d.goals||{}).forEach(k=>{ (d.goals[k]||[]).forEach(t=>{ if(!Array.isArray(t.comments))t.comments=[]; if(!t.priorita)t.priorita='medium'; }); });
+    return d;
+  }
   componentDidMount(){
     try{ this._legacyLocal = localStorage.getItem(this.STORAGE_KEY) || null; }catch(e){ this._legacyLocal = null; }
     this.fbInit();
@@ -1223,18 +1236,24 @@ class Component extends DCLogic {
 
   persist(){
     if(!this._fbDb||!this._fbM||this.state.fb.status!=='ready'){ return; }
-    const {fsM}=this._fbM; const d=this.state.data; const writes=[];
+    const {fsM}=this._fbM; const d=this.state.data;
     this._lastSynced=this._lastSynced||{};
-    Object.keys(d).forEach(k=>{ const j=JSON.stringify(d[k]);
-      if(this._lastSynced[k]!==j){ this._lastSynced[k]=j;
-        writes.push(fsM.setDoc(fsM.doc(this._fbDb,'kolosCockpit',k),{v:d[k],updatedAt:Date.now(),updatedBy:(this.state.fb.user||{}).email||''})); } });
-    if(!writes.length) return;
+    const jobs=[];
+    Object.keys(d).forEach(k=>{ const j=JSON.stringify(d[k]); if(this._lastSynced[k]!==j) jobs.push({k:k,j:j}); });
+    if(!jobs.length) return;
     this.setState({saveLabel:'ukladám…'});
-    Promise.all(writes).then(()=>{
+    const email=(this.state.fb.user||{}).email||'';
+    Promise.all(jobs.map(job=>fsM.setDoc(fsM.doc(this._fbDb,'kolosCockpit',job.k),{v:JSON.parse(job.j),updatedAt:Date.now(),updatedBy:email})
+      .then(()=>{ this._lastSynced[job.k]=job.j; })))
+    .then(()=>{
       this.setState({saveLabel:'uložené ✓'});
       clearTimeout(this._t);
       this._t = setTimeout(()=>this.setState({saveLabel:''}), 1600);
-    }).catch((err)=>{ this.setState({saveLabel:'⚠ neuložené'}); });
+    }).catch((err)=>{
+      console.error('kolosCockpit zápis zlyhal:',err);
+      this.setState({saveLabel:'⚠ neuložené'});
+      alert('Zmenu sa nepodarilo uložiť do zdieľaných dát'+((err&&err.code==='permission-denied')?' — tento účet nemá právo zápisu (Firestore rules).':(': '+((err&&(err.message||err.code))||'neznáma chyba')))+'\n\nZmena zostáva zobrazená, ale nie je uložená — skús akciu zopakovať.');
+    });
   }
   mutate(fn){ const d=this.state.data; fn(d); this.setState({data:d}); this.persist(); }
 
@@ -1460,7 +1479,7 @@ class Component extends DCLogic {
     else if(k==='addCapex')this.openModal({kind:'addCapex',title:'Pridať CAPEX položku',sub:'Kapitálová investícia (jednorazová)',saveLabel:'Pridať',fields:[{name:'polozka',label:'Názov investície',type:'text',placeholder:'napr. Triediaci automat'},{name:'suma',label:'Suma (€, záporná = výdaj)',type:'number',value:0},{name:'poznamka',label:'Poznámka',type:'text'}]});
   };
   onProfitDelete = (e)=>{ const g=e.currentTarget.dataset.group, i=+e.currentTarget.dataset.idx; this.confirm('Zmazať položku?','Táto akcia sa nedá vrátiť späť.',()=>this.mutate(d=>{d.profitability[g].splice(i,1);})); };
-  onReset = ()=>{ this.confirm('Obnoviť demo dáta?','Všetky vaše úpravy sa nahradia pôvodnými ukážkovými dátami.',()=>{ this.setState({data:this.seed()}); setTimeout(()=>this.persist(),0); }); };
+  onReset = ()=>{ this.confirm('Obnoviť demo dáta?','POZOR: prepíše zdieľané dáta pre všetkých používateľov.',()=>{ this._lastSynced={}; this.setState({data:this.seedOnce()}); setTimeout(()=>this.persist(),0); }); };
 
   /* ---------- operations / cashflow / claims ---------- */
   onIncidentStatus = (e)=>{ const id=e.currentTarget.dataset.id, v=e.currentTarget.value; this.mutate(d=>{const i=d.operations.incidents.find(x=>x.id===id); if(i)i.status=v;}); };
@@ -1674,11 +1693,14 @@ class Component extends DCLogic {
     this._ckUnsub=fsM.onSnapshot(fsM.collection(this._fbDb,'kolosCockpit'),(snap)=>{
       try{
         if(snap.empty){ if(!this._migrated){ this._migrated=true; this.cockpitMigrate(); } return; }
-        const d=this.seed();
-        snap.docs.forEach(dc=>{ const data=dc.data(); if(data && data.v!==undefined) d[dc.id]=data.v; });
-        if(d.profitability){ d.profitability.opex=d.profitability.opex||[]; d.profitability.capex=d.profitability.capex||[]; }
-        const s0=this.seed(); if(!d.operations)d.operations=s0.operations; if(!d.cashflow)d.cashflow=s0.cashflow; if(!d.claims)d.claims=s0.claims;
-        this._lastSynced={}; Object.keys(d).forEach(k=>{ this._lastSynced[k]=JSON.stringify(d[k]); });
+        // základ = to, čo už máme v pamäti (zachová ID aj neuložené sekcie); inak stabilný seed
+        const base=this.state.dataReady?this.state.data:this.seedOnce();
+        const d=Object.assign({},base);
+        const fromServer={};
+        snap.docs.forEach(dc=>{ const data=dc.data(); if(data && data.v!==undefined){ d[dc.id]=data.v; fromServer[dc.id]=true; } });
+        this.normalizeData(d);
+        this._lastSynced=this._lastSynced||{};
+        Object.keys(fromServer).forEach(k=>{ this._lastSynced[k]=JSON.stringify(d[k]); });
         clearTimeout(this._fbWatch);
         this.setFb({stage:'',error:''});
         this.setState({data:d,dataReady:true});
@@ -1693,9 +1715,8 @@ class Component extends DCLogic {
   cockpitMigrate(){
     let d=null;
     try{ if(this._legacyLocal) d=JSON.parse(this._legacyLocal); }catch(e){ d=null; }
-    if(!d||typeof d!=='object'||!d.meetings) d=this.seed();
-    if(d.profitability){ d.profitability.opex=d.profitability.opex||[]; d.profitability.capex=d.profitability.capex||[]; }
-    const s0=this.seed(); if(!d.operations)d.operations=s0.operations; if(!d.cashflow)d.cashflow=s0.cashflow; if(!d.claims)d.claims=s0.claims;
+    if(!d||typeof d!=='object'||!d.goals) d=this.seedOnce();
+    this.normalizeData(d);
     this._lastSynced={};
     clearTimeout(this._fbWatch);
     this.setFb({stage:'',error:''});
@@ -1854,7 +1875,9 @@ class Component extends DCLogic {
     const tasks=(d.goals[S.activeGoalCat]||[]).slice()
       .sort((a,b)=>prMeta(a.priorita).rank-prMeta(b.priorita).rank||String(a.termin||'9999').localeCompare(String(b.termin||'9999')))
       .map(t=>{const pm=prMeta(t.priorita); const late=!!t.termin&&t.termin<_tod&&t.status!=='hotovo';
+        const _cl=(t.comments||[]);
         return{id:t.id,name:t.name,description:t.description,zodpovedny:t.zodpovedny,status:t.status,
+          commentsCount:_cl.length,hasComments:_cl.length>0,commentsHead:'Komentáre ('+_cl.length+')',
           prioBg:pm.soft,prioColor:pm.color,prioLabel:pm.label,isLate:late,
           terminFmt:this.fmtDate(t.termin),terminColor:late?'#DC2626':'#334155',
           comments:(t.comments||[]).map(c=>({autor:c.autor,text:c.text,datumFmt:this.fmtDate(c.datum)}))};});
