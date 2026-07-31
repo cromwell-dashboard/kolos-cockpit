@@ -1449,12 +1449,17 @@ class Component extends DCLogic {
 
   /* ---------- comments ---------- */
   onMeetingComment = (e)=>{ const id=e.currentTarget.dataset.id; const inp=document.querySelector('[data-cin="'+id+'"]'); if(inp&&inp.value.trim()){ const v=inp.value.trim(); this.mutate(d=>{const m=d.meetings.find(x=>x.id===id); m.comments.push({text:v,autor:m.obchodnik,datum:this.today()});}); } };
+  clearCommentInput(id){
+    const doClear=()=>{ try{ const els=document.querySelectorAll('[data-cin="'+id+'"]');
+      for(let i=0;i<els.length;i++){ els[i].value=''; } }catch(err){} };
+    doClear(); setTimeout(doClear,0); setTimeout(doClear,120); setTimeout(doClear,400);
+  }
   onTaskComment = (e)=>{ const id=e.currentTarget.dataset.id, cat=e.currentTarget.dataset.cat||this.state.activeGoalCat;
     const inp=document.querySelector('[data-cin="'+id+'"]'); if(!inp||!inp.value.trim())return;
     const v=inp.value.trim(); const who=((this.state.fb.user||{}).name)||((this.state.fb.user||{}).email)||'—';
     this.mutate(d=>{const t=(d.goals[cat]||[]).find(x=>x.id===id); if(!t)return;
       t.comments=(t.comments||[]).concat([{id:'c'+Math.random().toString(36).slice(2,8),text:v,autor:who,datum:this.today()}]);});
-    inp.value=''; };
+    this.clearCommentInput(id); };
 
   /* ---------- modal core ---------- */
   confirm(title,message,onConfirm){ this._confirmFn=onConfirm; this.setState({modal:{kind:'confirm',title,message,isConfirm:true,hasFields:false,saveLabel:'Potvrdiť'}}); }
@@ -1585,7 +1590,7 @@ class Component extends DCLogic {
       const snap=await fsM.getDoc(ref);
       const cur=snap.exists()?(snap.data().comments||[]):[];
       await fsM.setDoc(ref,{comments:cur.concat([comment])},{merge:true});
-      if(inp)inp.value='';
+      this.clearCommentInput(id);
     }catch(err){ alert('Komentár sa nepodarilo uložiť: '+(err.code==='permission-denied'?'tento účet nemá právo zápisu do týždenného reportu.':(err.message||err.code))); }
   };
 
